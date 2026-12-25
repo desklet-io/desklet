@@ -1,0 +1,18 @@
+services:
+  desklet:
+    build:
+      dockerfile_inline: |
+        FROM ghcr.io/desklet-io/desklet:latest
+        USER root
+        RUN npm install -g @anthropic-ai/claude-code   # add @openai/codex or @google/gemini-cli
+        USER desklet
+    restart: unless-stopped
+    security_opt:                  # lets the sandbox work inside the container
+      - seccomp=unconfined
+      - systempaths=unconfined
+    volumes:
+      - desklet:/home/desklet      # the connection, the keys and the settings
+      - ~/projects:/work           # your projects folder
+
+volumes:
+  desklet:

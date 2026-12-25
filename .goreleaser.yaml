@@ -1,0 +1,209 @@
+version: 2
+
+project_name: desklet
+
+before:
+  hooks:
+    - sh -c 'mkdir -p completions manpages && for s in bash zsh fish; do go run -tags forceposix ./cmd/desklet completion "$s" > "completions/desklet.$s" || exit 1; done'
+    - sh -c 'SOURCE_DATE_EPOCH={{ .CommitTimestamp }} go run -tags forceposix ./cmd/desklet man | gzip -n -9 > manpages/desklet.1.gz'
+
+builds:
+  - main: ./cmd/desklet
+    binary: desklet
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+      - -tags=forceposix
+    ldflags:
+      - -s -w -X main.revision={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    goos:
+      - darwin
+      - linux
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+notarize:
+  macos:
+    - enabled: "{{ not .IsSnapshot }}"
+      sign:
+        certificate: "{{ .Env.MACOS_SIGN_P12 }}"
+        password: "{{ .Env.MACOS_SIGN_PASSWORD }}"
+      notarize:
+        issuer_id: "{{ .Env.MACOS_NOTARY_ISSUER_ID }}"
+        key_id: "{{ .Env.MACOS_NOTARY_KEY_ID }}"
+        key: "{{ .Env.MACOS_NOTARY_KEY }}"
+        wait: true
+        timeout: 20m
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    builds_info:
+      mtime: "{{ .CommitDate }}"
+    files:
+      - src: LICENSE
+        info:
+          mtime: "{{ .CommitDate }}"
+      - src: README.md
+        info:
+          mtime: "{{ .CommitDate }}"
+      - src: completions/*
+        info:
+          mtime: "{{ .CommitDate }}"
+      - src: manpages/*
+        info:
+          mtime: "{{ .CommitDate }}"
+
+nfpms:
+  - package_name: desklet
+    file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [deb, rpm]
+    maintainer: Desklet <support@desklet.io>
+    homepage: https://desklet.io/
+    description: The command line for Desklet, and a host that runs your coding agents in a sandbox
+    license: MIT
+    bindir: /usr/bin
+    section: utils
+    mtime: "{{ .CommitDate }}"
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/desklet/LICENSE
+        file_info:
+          mode: 0644
+      - src: completions/desklet.bash
+        dst: /usr/share/bash-completion/completions/desklet
+        file_info:
+          mode: 0644
+      - src: completions/desklet.zsh
+        dst: /usr/share/zsh/vendor-completions/_desklet
+        packager: deb
+        file_info:
+          mode: 0644
+      - src: completions/desklet.zsh
+        dst: /usr/share/zsh/site-functions/_desklet
+        packager: rpm
+        file_info:
+          mode: 0644
+      - src: completions/desklet.fish
+        dst: /usr/share/fish/vendor_completions.d/desklet.fish
+        file_info:
+          mode: 0644
+      - src: manpages/desklet.1.gz
+        dst: /usr/share/man/man1/desklet.1.gz
+        file_info:
+          mode: 0644
+
+dockers_v2:
+  - images: [ghcr.io/desklet-io/desklet]
+    tags:
+      - "{{ .Version }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    labels:
+      org.opencontainers.image.title: desklet
+      org.opencontainers.image.description: The Desklet host, which runs your agents on an always-on server
+      org.opencontainers.image.source: https://github.com/desklet-io/desklet
+      org.opencontainers.image.licenses: MIT
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .CommitDate }}"
+    annotations:
+      org.opencontainers.image.description: The Desklet host, which runs your agents on an always-on server
+      org.opencontainers.image.source: https://github.com/desklet-io/desklet
+      org.opencontainers.image.licenses: MIT
+
+docker_signs:
+  - cmd: cosign
+    args: [sign, "${artifact}@${digest}", "--yes"]
+
+release:
+  draft: true
+  replace_existing_draft: true
+  prerelease: auto
+  header: "{{ .TagContents }}"
+
+checksum:
+  name_template: checksums.txt
+
+signs:
+  - cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sigstore.json"
+    args: [sign-blob, "--bundle=${signature}", "${artifact}", "--yes"]
+
+changelog:
+  use: github
+
+homebrew_casks:
+  - name: desklet
+    binaries: [desklet]
+    completions:
+      bash: completions/desklet.bash
+      zsh: completions/desklet.zsh
+      fish: completions/desklet.fish
+    manpages: [manpages/desklet.1.gz]
+    zap:
+      trash:
+        - ~/.config/desklet
+        - ~/.desklet
+        - ~/Library/LaunchAgents/io.desklet.host.plist
+    homepage: https://desklet.io/
+    description: The command line for Desklet, and a host that runs your coding agents in a sandbox
+    caveats: |
+      Next steps:
+        desklet host connect               let Desklet run agents on this computer
+        desklet login                      or use desklet from an agent you run yourself
+        npx skills add desklet-io/desklet  and teach that agent the desklet commands
+    directory: Casks
+    skip_upload: auto
+    commit_author:
+      name: Alexander Kovalev
+      email: alex@desklet.io
+    repository:
+      owner: desklet-io
+      name: homebrew-tap
+      token: "{{ .Env.PACKAGES_GITHUB_TOKEN }}"
+
+scoops:
+  - name: desklet
+    homepage: https://desklet.io/
+    description: The command line for Desklet, and a host that runs your coding agents in a sandbox
+    license: MIT
+    skip_upload: auto
+    commit_author:
+      name: Alexander Kovalev
+      email: alex@desklet.io
+    repository:
+      owner: desklet-io
+      name: scoop-bucket
+      token: "{{ .Env.PACKAGES_GITHUB_TOKEN }}"
+
+winget:
+  - name: desklet
+    package_identifier: Desklet.Desklet
+    publisher: Desklet
+    publisher_url: https://desklet.io/
+    homepage: https://desklet.io/
+    short_description: The command line for Desklet, and a host that runs your coding agents in a sandbox
+    license: MIT
+    skip_upload: auto
+    commit_author:
+      name: Alexander Kovalev
+      email: alex@desklet.io
+    repository:
+      owner: '{{ envOrDefault "WINGET_FORK_OWNER" "desklet-io" }}'
+      name: winget-pkgs
+      branch: "{{ .ProjectName }}-{{ .Version }}"
+      token: "{{ .Env.WINGET_GITHUB_TOKEN }}"
+      pull_request:
+        enabled: true
+        base:
+          owner: microsoft
+          name: winget-pkgs
+          branch: master

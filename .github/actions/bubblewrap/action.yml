@@ -1,0 +1,17 @@
+name: bubblewrap
+description: Install bubblewrap, load the AppArmor profiles the docs give where AppArmor needs them, and check bwrap works
+
+inputs:
+  container-profile:
+    description: also load the desklet-host profile docs/server.md gives for the host container
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: install bubblewrap
+      shell: bash
+      env:
+        DESKLET_CONTAINER_PROFILE: ${{ inputs.container-profile }}
+      run: bash "$GITHUB_ACTION_PATH/setup.sh"

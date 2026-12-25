@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Desklet logo</title>
+  <desc id="desc">Four rounded tiles connected to a blue ring with a white center on a dark rounded square.</desc>
+  <defs>
+    <radialGradient id="background" cx="50%" cy="44%" r="76%">
+      <stop offset="0" stop-color="#1d2d42"/>
+      <stop offset=".7" stop-color="#142236"/>
+      <stop offset="1" stop-color="#0c1828"/>
+    </radialGradient>
+    <linearGradient id="blueTile" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#3388ff"/>
+      <stop offset="1" stop-color="#266bf2"/>
+    </linearGradient>
+    <linearGradient id="whiteTile" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".62" stop-color="#fafcff"/>
+      <stop offset="1" stop-color="#e9f3ff"/>
+    </linearGradient>
+    <linearGradient id="paleTile" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#bfe3ff"/>
+      <stop offset="1" stop-color="#a7d2ff"/>
+    </linearGradient>
+    <linearGradient id="lowerWhite" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f7faff"/>
+    </linearGradient>
+    <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#4f9dff"/>
+      <stop offset="1" stop-color="#1f5ff0"/>
+    </linearGradient>
+    <linearGradient id="spoke" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#2e83ff"/>
+      <stop offset="1" stop-color="#2370f8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- The slight rectangular proportions follow the supplied large icon. -->
+  <rect x="22" y="41" width="990" height="944" rx="140" fill="url(#background)"/>
+  <rect x="25" y="44" width="984" height="938" rx="137" fill="none" stroke="#7c95b3" stroke-opacity=".27" stroke-width="4"/>
+
+  <g transform="translate(517 512) scale(1.1) translate(-517 -520)">
+  <!-- Blue links sit behind the tiles and center. -->
+  <g fill="url(#spoke)">
+    <path d="m422 446 29-30 54 53-31 31Z"/>
+    <path d="m584 414 30 30-53 55-31-30Z"/>
+    <path d="m421 600 30 30 54-54-31-31Z"/>
+    <path d="m584 544 30 30-54 55-31-31Z"/>
+  </g>
+
+  <path d="M213.8 166.4H383C424.4 166.4 458 200 458 242.5V393.7C458 407.2 454.6 413.9 445.7 422.8L407.6 462C400.9 468.8 391.9 471 379.6 471H203.8C164.6 471 137.7 443 137.7 406V240.3C137.7 198.8 171.3 166.4 213.8 166.4Z" fill="url(#whiteTile)" stroke="#d8e3ef" stroke-width="2"/>
+  <path d="M635.1 167.3H750.4C770.6 167.3 782.9 172.9 798.6 187.4L881.5 268.1C893.8 279.3 898.3 290.5 898.3 308.4V410.3C898.3 452.9 871.4 482 827.7 482H672C657.5 482 648.5 477.5 637.3 467.4L580.2 412.6C571.2 403.6 569 395.8 569 381.2V233.4C569 194.2 595.9 167.3 635.1 167.3Z" fill="url(#blueTile)" stroke="#4c9bff" stroke-opacity=".65" stroke-width="2"/>
+  <path d="M202.6 562H343.8C367.3 562 379.6 566.5 395.3 581L442.3 627C454.6 639.3 458 648.2 458 665V800.6C458 845.4 431.1 875.6 386.3 875.6H207.1C165.7 875.6 137.7 846.5 137.7 805V632.6C137.7 590 161.2 562 202.6 562Z" fill="url(#paleTile)" stroke="#cae8ff" stroke-width="2"/>
+  <path d="M667.4 577H825.3C867.8 577 897 605 897 648.7V801C897 844.7 870.1 873.8 826.4 873.8H643.8C601.3 873.8 580 849.2 580 806.6V654.3C580 638.6 584.5 627.4 595.7 616.2L619.2 592.7C630.4 581.5 643.8 577 667.4 577Z" fill="url(#lowerWhite)" stroke="#e2e8f0" stroke-width="2"/>
+
+  <circle cx="517" cy="520" r="102" fill="url(#hub)"/>
+  <circle cx="517" cy="520" r="70" fill="#ffffff"/>
+  </g>
+</svg>

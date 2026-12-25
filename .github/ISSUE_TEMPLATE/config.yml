@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/desklet-io/desklet/security/advisories/new
+    about: Report it privately, never in a public issue. SECURITY.md has the details.
+  - name: Your Desklet account
+    url: mailto:support@desklet.io
+    about: Questions about your account or the desklet.io service go to support.

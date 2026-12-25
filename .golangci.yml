@@ -1,0 +1,103 @@
+version: "2"
+run:
+    build-tags:
+        - fakeacp
+        - forceposix
+        - release
+issues:
+    max-issues-per-linter: 0
+    max-same-issues: 0
+linters:
+    default: none
+    enable:
+        - bodyclose
+        - dupl
+        - errcheck
+        - gochecknoinits
+        - gocritic
+        - gocyclo
+        - gosec
+        - govet
+        - ineffassign
+        - lll
+        - misspell
+        - nakedret
+        - nolintlint
+        - prealloc
+        - revive
+        - staticcheck
+        - unconvert
+        - unparam
+        - unused
+    settings:
+        gocritic:
+            disabled-checks:
+                - wrapperFunc
+                - hugeParam
+                - rangeValCopy
+            enabled-tags:
+                - performance
+                - style
+                - experimental
+        gocyclo:
+            min-complexity: 30
+        gosec:
+            excludes:
+                - G115 # integer conversions for part offsets and sizes are bounded by the server limits
+                - G204 # subprocesses run fixed or registry programs, never server-provided ones
+                - G304 # paths come from the user's arguments, the config and host dirs, and the person's folders
+                - G702 # taint-based variant of G204
+                - G703 # taint-based path traversal, same reason as G304
+                - G705 # taint-based XSS, output goes to a terminal or a JSON consumer
+                - G706 # taint-based log injection, logs go to the user's stderr
+        lll:
+            line-length: 130
+        nolintlint:
+            require-explanation: true
+            require-specific: true
+        misspell:
+            locale: US
+            ignore-rules:
+                - cancelled # ACP's wire spelling (stopReason, permission outcome)
+    exclusions:
+        generated: lax
+        presets:
+            - comments
+            - std-error-handling
+            - common-false-positives
+        rules:
+            -   linters:
+                    - staticcheck
+                text: at least one file in a package should have a package comment
+            -   linters:
+                    - revive
+                text: 'package-comments: should have a package comment'
+            -   linters:
+                    - dupl
+                    - gosec
+                path: _test\.go
+            -   linters:
+                    - lll
+                source: 'description:"'
+        paths:
+            - third_party$
+            - builtin$
+            - examples$
+            - vendor$
+            - mocks/
+formatters:
+    enable:
+        - gofmt
+        - goimports
+    settings:
+        goimports:
+            local-prefixes:
+                - github.com/desklet-io/desklet
+    exclusions:
+        generated: lax
+        paths:
+            - third_party$
+            - builtin$
+            - examples$
+            - vendor$
+            - mocks/

@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in desklet or desklet host does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Security issues go through SECURITY.md, not a public issue. Leave out tokens, keys, share codes and private
+        paths: `desklet --debug` never prints them, but your own notes might.
+  - type: textarea
+    id: version
+    attributes:
+      label: desklet version
+      description: The output of `desklet version`.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options: [macOS, Linux, WSL 2, Windows, Container image]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: stderr with `--debug`, or `desklet host doctor` for the host.
+      render: text
