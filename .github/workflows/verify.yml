@@ -330,7 +330,8 @@ jobs:
           zip="release/desklet_${VERSION}_windows_${{ matrix.arch }}.zip"
           gh attestation verify "$zip" --repo "$REPO" --signer-workflow "$SIGNER" --source-ref "refs/tags/$TAG"
 
-          unzip -q "$zip" desklet.exe -d zip
+          mkdir zip
+          "$SYSTEMROOT/System32/tar.exe" -xf "$zip" -C zip desklet.exe
           gh attestation verify zip/desklet.exe --repo "$REPO" --signer-workflow "$SIGNER" --source-ref "refs/tags/$TAG"
           test "$(zip/desklet.exe --version)" = "desklet $VERSION"
 
