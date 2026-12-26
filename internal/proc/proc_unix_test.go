@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"syscall"
 	"testing"
 	"time"
@@ -143,6 +144,37 @@ func TestProcess_Freeze(t *testing.T) {
 
 	require.NoError(t, p.Thaw())
 	require.Eventually(t, func() bool { return size() > frozen }, lifetime/2, 10*time.Millisecond)
+}
+
+func TestProcess_Freeze_lateChildren(t *testing.T) {
+	p, err := StartWith(exec.Command("sh", "-c", "sh -c 'sleep 30 & wait' & wait"), StartOpts{Session: true})
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		p.list = procs
+		_ = p.Stop(0)
+	})
+	go p.Wait() //nolint:errcheck // reaps the leader
+
+	var chain []info
+	require.Eventually(t, func() bool {
+		chain, err = collect(p.rec, procs)
+		return err == nil && len(chain) == 3
+	}, lifetime/2, 10*time.Millisecond)
+
+	calls := 0
+	p.list = func() ([]info, error) {
+		calls++
+		late := chain[min(calls, len(chain)):]
+		all, err := procs()
+		return slices.DeleteFunc(all, func(i info) bool {
+			return slices.ContainsFunc(late, func(l info) bool { return l.pid == i.pid })
+		}), err
+	}
+
+	members, err := p.Freeze()
+	require.NoError(t, err)
+	assert.Len(t, members, 3, "a process forked just before its parent stopped is frozen too")
+	assert.False(t, slices.ContainsFunc(chain, unstopped))
 }
 
 func TestProcess_listingFails(t *testing.T) {

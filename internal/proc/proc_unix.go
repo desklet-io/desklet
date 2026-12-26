@@ -234,34 +234,30 @@ func (p *Process) Freeze() ([]Member, error) {
 	return p.members(), p.uncontained("freeze", err)
 }
 
-// a second pass stops the processes forked while the first one ran
+// only a listing taken after every known process stopped shows a child forked just before its parent stopped
 func (p *Process) freezeTree() error {
-	for range 2 {
+	deadline := time.Now().Add(time.Second)
+	for {
+		known := len(p.frozen)
+		still := !slices.ContainsFunc(p.frozen, unstopped)
 		targets, err := collect(p.rec, p.list)
 		if err != nil {
 			return p.uncontained("freeze", err)
 		}
-		send(targets, unix.SIGSTOP)
-		p.frozen = merge(p.frozen, targets)
-	}
 
-	deadline := time.Now().Add(time.Second)
-	for slices.ContainsFunc(p.frozen, unstopped) {
-		if !time.Now().Before(deadline) {
-			return fmt.Errorf("freeze process %d: a process did not stop", p.rec.PID)
+		p.frozen = merge(p.frozen, targets)
+		if still && len(p.frozen) == known {
+			return nil
 		}
-		time.Sleep(pollEvery)
-	}
+		send(targets, unix.SIGSTOP)
 
-	targets, err := collect(p.rec, p.list)
-	if err != nil {
-		return p.uncontained("freeze", err)
+		if !time.Now().Before(deadline) {
+			return fmt.Errorf("freeze process %d: a process is still running", p.rec.PID)
+		}
+		if slices.ContainsFunc(p.frozen, unstopped) {
+			time.Sleep(pollEvery)
+		}
 	}
-	if slices.ContainsFunc(targets, unstopped) {
-		p.frozen = merge(p.frozen, targets)
-		return fmt.Errorf("freeze process %d: a process is still running", p.rec.PID)
-	}
-	return nil
 }
 
 func (p *Process) members() []Member {
