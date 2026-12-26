@@ -258,10 +258,11 @@ func TestHost_branches(t *testing.T) {
 	require.NotNil(t, hh.srv.HostState().Folders[0].Branches)
 	assert.Equal(t, []string{"master"}, hh.srv.HostState().Folders[0].Branches.Names)
 	assert.Equal(t, "master", hh.srv.HostState().Folders[0].Branches.Head)
-	reports := hh.srv.StateReports()
 
 	gittest.Run(t, hh.repo, "branch", "feature")
-	require.Eventually(t, func() bool { return hh.srv.StateReports() > reports }, runWait, poll)
+	require.Eventually(t, func() bool {
+		return slices.Contains(hh.srv.HostState().Folders[0].Branches.Names, "feature")
+	}, runWait, poll)
 	assert.ElementsMatch(t, []string{"master", "feature"}, hh.srv.HostState().Folders[0].Branches.Names)
 }
 
