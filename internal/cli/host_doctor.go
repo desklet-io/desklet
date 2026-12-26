@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/url"
@@ -97,6 +98,7 @@ func (cmd *HostDoctorCommand) Execute([]string) error {
 		v.Problems = append(v.Problems, problemView{Problem: updateLine(*update), Fix: updateHint})
 	}
 	v.Problems = append(v.Problems, protectionProblems(v.Protection, cfg.UnprotectedAllowedAt != nil, rts)...)
+	v.Problems = append(v.Problems, cmd.startProblems(dir, reported, v.Protection)...)
 	v.Git = cmd.gitFacts(cmd.Ctx, cfg.Folders)
 	v.Problems = append(v.Problems, gitProblems(v.Git, slices.ContainsFunc(cfg.Folders, func(f hoststate.Folder) bool {
 		return f.Git
@@ -224,6 +226,37 @@ func protectionProblems(ev hoststate.Evaluation, unprotectedAllowed bool, rts []
 			problem.Fix = "run `desklet host login " + rt.ID + "`, or `desklet host login " + rt.ID + " --key`"
 		}
 		out = append(out, problem)
+	}
+	return out
+}
+
+func (cmd *HostDoctorCommand) startProblems(dir *hoststate.Dir, rts []runtimes.Detected, ev hoststate.Evaluation) []problemView {
+	check := cmd.seams.checkStart
+	if check == nil {
+		rules := cmd.readRules(dir)
+		var read []string
+		for _, path := range ev.Read {
+			if resolved, err := rules.Check(path); err == nil {
+				read = append(read, resolved)
+			}
+		}
+		check = func(ctx context.Context, d runtimes.Detected) error {
+			return cmd.realProtection(dir).CheckProgram(ctx, d, read)
+		}
+	}
+
+	var out []problemView
+	for _, d := range rts {
+		if !runtimeProtected(ev, d.Spec.ID) {
+			continue
+		}
+		if err := check(cmd.Ctx, d); err != nil {
+			problem := problemView{Problem: d.Spec.Name + " does not start under protection: " + err.Error()}
+			if d.Spec.InstallPage != "" {
+				problem.Fix = "install it again as " + d.Spec.InstallPage + " says, then run `desklet host install`"
+			}
+			out = append(out, problem)
+		}
 	}
 	return out
 }

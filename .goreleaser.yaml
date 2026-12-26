@@ -157,7 +157,7 @@ homebrew_casks:
     description: The command line for Desklet, and a host that runs your coding agents in a sandbox
     caveats: |
       Next steps:
-        desklet host connect               let Desklet run agents on this computer
+        desklet setup                      let Desklet run agents on this computer
         desklet login                      or use desklet from an agent you run yourself
         npx skills add desklet-io/desklet  and teach that agent the desklet commands
     directory: Casks

@@ -119,7 +119,9 @@ func (d Detected) Report(protected bool) (Report, bool) {
 }
 
 func (d Detected) ReadPaths() []string {
-	return readRoots(installRoot(d.Program), installRoot(d.adapter), nodePrefix(d.node))
+	paths := append([]string{installRoot(d.Program)}, shimRoots(d.Program)...)
+	paths = append(append(paths, installRoot(d.adapter)), shimRoots(d.adapter)...)
+	return readRoots(append(paths, nodePrefix(d.node))...)
 }
 
 func readRoots(paths ...string) []string {
@@ -151,7 +153,7 @@ func installRoot(path string) string {
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		path = resolved
 	}
-	if before, _, ok := strings.Cut(path, string(filepath.Separator)+"node_modules"+string(filepath.Separator)); ok {
+	if before, _, ok := strings.Cut(path, modulesDir); ok {
 		return before
 	}
 	return filepath.Dir(path)

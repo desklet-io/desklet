@@ -102,6 +102,7 @@ type seams struct {
 	service     func() (*service.Service, error)
 	logPoll     time.Duration
 	protection  func(*hoststate.Dir) host.Evaluator
+	checkStart  func(context.Context, runtimes.Detected) error
 	terminal    func() bool
 	openURL     func(string) error
 	markSaved   func(path string) error

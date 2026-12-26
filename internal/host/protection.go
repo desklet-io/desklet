@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/desklet-io/desklet/internal/display"
 	"github.com/desklet-io/desklet/internal/hoststate"
 	"github.com/desklet-io/desklet/internal/netproxy"
 	"github.com/desklet-io/desklet/internal/proc"
@@ -276,7 +277,7 @@ func (p *Protection) runProbe(ctx context.Context, policy sandbox.Policy, folder
 
 	out, err := p.startProbe(cmd)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("the probe did not run: %w", err)
 	}
 
 	results := map[string]sandbox.ProbeResult{}
@@ -297,12 +298,12 @@ func (p *Protection) startProbe(cmd *exec.Cmd) ([]byte, error) {
 	cmd.Stderr = &stderr
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		return nil, fmt.Errorf("read the probe: %w", err)
+		return nil, fmt.Errorf("read the output: %w", err)
 	}
 
 	pr, err := proc.StartWith(cmd, proc.StartOpts{Session: true, Leader: p.opts.Leader})
 	if err != nil {
-		return nil, fmt.Errorf("start the probe: %w", err)
+		return nil, fmt.Errorf("start: %w", err)
 	}
 	out, rerr := io.ReadAll(stdout)
 	serr := pr.Stop(0)
@@ -310,15 +311,53 @@ func (p *Protection) startProbe(cmd *exec.Cmd) ([]byte, error) {
 
 	switch {
 	case rerr != nil:
-		return nil, fmt.Errorf("read the probe: %w", rerr)
+		return nil, fmt.Errorf("read the output: %w", rerr)
 	case werr != nil:
-		return nil, fmt.Errorf("the probe did not run: %w: %s", werr, tail(stderr.Bytes()))
+		return nil, fmt.Errorf("%w: %s", werr, failureLine(stderr.Bytes()))
 	case serr != nil:
-		return nil, fmt.Errorf("stop the probe: %w", serr)
+		return nil, fmt.Errorf("stop: %w", serr)
 	case !pr.Contained():
-		return nil, errors.New("the probe's processes could not all be stopped")
+		return nil, errors.New("its processes could not all be stopped")
 	}
 	return out, nil
+}
+
+func (p *Protection) CheckProgram(ctx context.Context, d runtimes.Detected, read []string) error {
+	if err := os.MkdirAll(filepath.Join(p.opts.Dir.Root(), "tmp"), 0o700); err != nil {
+		return fmt.Errorf("create the temp folder: %w", err)
+	}
+	root, err := os.MkdirTemp(filepath.Join(p.opts.Dir.Root(), "tmp"), "check-")
+	if err != nil {
+		return fmt.Errorf("create the check folder: %w", err)
+	}
+	defer os.RemoveAll(root)
+
+	folder, home, temp := filepath.Join(root, "folder"), filepath.Join(root, "home"), filepath.Join(root, "tmp")
+	for _, dir := range []string{folder, home, temp} {
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			return fmt.Errorf("create the check folder: %w", err)
+		}
+	}
+
+	hidden, reopened := sandbox.SystemHidden(p.opts.GOOS)
+	policy, err := sandbox.NewPolicy(sandbox.PolicyOpts{
+		Folder: folder, Home: home, Temp: temp, Installs: d.ReadPaths(), ReadList: read,
+		System: sandbox.SystemRoots(p.opts.GOOS, DeveloperDir()), Hidden: hidden, Reopened: reopened,
+		Exe: p.opts.Exe, Control: p.opts.Leader,
+	})
+	if err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, probeTimeout)
+	defer cancel()
+	cmd := d.ProtectedVersionCommand(ctx, home, temp)
+	cmd.Dir = folder
+	if err := p.opts.Wrap(cmd, policy); err != nil {
+		return fmt.Errorf("sandbox the program: %w", err)
+	}
+	_, err = p.startProbe(cmd)
+	return err
 }
 
 func checkProbe(rows []probeRow, results map[string]sandbox.ProbeResult) error {
@@ -368,6 +407,15 @@ func nonNil(s []string) []string {
 		return []string{}
 	}
 	return s
+}
+
+func failureLine(stderr []byte) string {
+	for line := range strings.Lines(string(stderr)) {
+		if line = strings.TrimSpace(line); strings.HasPrefix(line, "Error: ") {
+			return tail([]byte(display.OneLine(line)))
+		}
+	}
+	return display.OneLine(tail(stderr))
 }
 
 func tail(b []byte) string {

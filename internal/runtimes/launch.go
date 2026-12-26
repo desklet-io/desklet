@@ -45,10 +45,21 @@ func (d Detected) ProtectedCommand(p Protected) (*exec.Cmd, error) {
 }
 
 func resolvedPath(path string) string {
-	if resolved, err := filepath.EvalSymlinks(path); err == nil {
-		return resolved
+	resolved, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return path
 	}
-	return path
+	if target := shimTarget(resolved); target != "" {
+		return target
+	}
+	return resolved
+}
+
+func (d Detected) ProtectedVersionCommand(ctx context.Context, home, tmp string) *exec.Cmd {
+	program := resolvedPath(d.Program)
+	cmd := proc.Command(ctx, program, d.Spec.VersionArgs...)
+	cmd.Env = d.Spec.ProtectedRunEnv(d.env, Protected{Home: home, Temp: tmp, Program: program})
+	return cmd
 }
 
 func (s Spec) LoginCommand(ctx context.Context, env []string, home string, args []string) (*exec.Cmd, error) {

@@ -45,6 +45,7 @@ func hostCommon(t *testing.T, srv *fakedesklet.Server) (Common, hostEnv) {
 			service:     fakeServices(home, ""),
 			logPoll:     5 * time.Millisecond,
 			protection:  evaluates(host.Evaluation{State: hoststate.ProtectionUnavailable, Reason: "No sandbox here."}),
+			checkStart:  func(context.Context, runtimes.Detected) error { return nil },
 			forge:       readyForge{},
 			gitFacts:    knownGit(readyGit),
 		},

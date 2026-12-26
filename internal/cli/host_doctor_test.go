@@ -2,7 +2,9 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -34,6 +36,7 @@ func TestHostDoctorCommand_Execute(t *testing.T) {
 		name     string
 		ev       host.Evaluation
 		noKey    bool
+		startErr error
 		chatgpt  bool
 		off      bool
 		path     []string
@@ -67,6 +70,8 @@ func TestHostDoctorCommand_Execute(t *testing.T) {
 		{name: "a protected runtime with no key", ev: on, noKey: true, problems: 1,
 			out: []string{"protected, no key: desklet host login fakert --key", "once a key is stored here",
 				"Fake runtime has no key stored here; run `desklet host login fakert --key`"}},
+		{name: "a program that does not start under protection", ev: on, startErr: errors.New("exit status 1: Error: no access"),
+			problems: 1, out: []string{"Fake runtime does not start under protection: exit status 1: Error: no access"}},
 		{name: "a protected program on a ChatGPT plan needs no key", ev: on, noKey: true, chatgpt: true,
 			out: []string{"chat.example.com        Fake runtime's model calls on a ChatGPT plan, with the sign-in stored here\n",
 				"auth.example.com        renewing Fake runtime's ChatGPT sign-in\n", "protected, ChatGPT plan signed in\n",
@@ -120,6 +125,7 @@ func TestHostDoctorCommand_Execute(t *testing.T) {
 				spec.ChatGPT = signInChatGPT(t, env.dir, spec.ID)
 			}
 			c.seams.specs, c.seams.protection = []runtimes.Spec{spec}, evaluates(tc.ev)
+			c.seams.checkStart = func(context.Context, runtimes.Detected) error { return tc.startErr }
 			if tc.git != nil {
 				c.seams.gitFacts = knownGit(*tc.git)
 			}

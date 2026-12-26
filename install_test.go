@@ -193,7 +193,7 @@ func TestInstall_script(t *testing.T) {
 			}
 			require.NoError(t, err, out)
 			assert.Contains(t, out, dir+" is not on your PATH")
-			assert.Contains(t, out, "desklet host connect")
+			assert.Contains(t, out, "  desklet setup ")
 
 			ver, err := exec.Command(filepath.Join(dir, "desklet")).Output()
 			require.NoError(t, err)

@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -117,6 +119,62 @@ func TestProtection_EvaluateSandbox(t *testing.T) {
 	entries, err := os.ReadDir(dir.Root() + "/tmp")
 	require.NoError(t, err)
 	assert.Empty(t, entries, "the probe folder is removed")
+}
+
+func TestProtection_CheckProgram(t *testing.T) {
+	if err := sandbox.Available(t.Context()); err != nil {
+		if os.Getenv("DESKLET_REQUIRE_SANDBOX") == "1" {
+			t.Fatalf("the sandbox is required here: %v", err)
+		}
+		t.Skipf("the sandbox is unavailable here: %v", err)
+	}
+	exe, err := os.Executable()
+	require.NoError(t, err)
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	require.NoError(t, err)
+	write := func(rel, text string) string {
+		path := filepath.Join(home, filepath.FromSlash(rel))
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		require.NoError(t, os.WriteFile(path, []byte(text), 0o755))
+		return path
+	}
+
+	native := write("store/native/node_modules/native/version", "1.2.3\n")
+	program := "#!/bin/sh\ncat " + native + " || { printf 'Error: no native\\033[31m program\\n' >&2; echo later >&2; exit 1; }\n"
+	target := write("store/codex/node_modules/codex/codex.js", program)
+	require.NoError(t, os.Symlink(filepath.Dir(native), filepath.Join(home, "store", "codex", "node_modules", "native")))
+	write("pnpm/codex", "#!/bin/sh\nexec "+target+"\n# cmd-shim-target="+target+"\n")
+	write("other/codex", program)
+
+	tests := []struct {
+		name string
+		path string
+		want string
+	}{
+		{name: "a pnpm script starts with the packages it needs", path: "pnpm"},
+		{name: "a program that reads outside its own folder", path: "other", want: "exit status 1: Error: no native[31m program"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir, err := hoststate.Open(t.TempDir())
+			require.NoError(t, err)
+			i := slices.IndexFunc(runtimes.Builtin(), func(s runtimes.Spec) bool { return s.ID == "codex" })
+			env := []string{"PATH=" + filepath.Join(home, tt.path) + ":/usr/bin:/bin"}
+			d := runtimes.Detect(t.Context(), runtimes.Builtin()[i:i+1], dir, env)[0]
+			require.Equal(t, "1.2.3", d.Version, "it starts without protection")
+
+			err = NewProtection(ProtectionOpts{Dir: dir, Exe: exe}).CheckProgram(t.Context(), d, nil)
+
+			if tt.want == "" {
+				require.NoError(t, err)
+			} else {
+				require.EqualError(t, err, tt.want)
+			}
+			entries, err := os.ReadDir(filepath.Join(dir.Root(), "tmp"))
+			require.NoError(t, err)
+			assert.Empty(t, entries, "the check folder is removed")
+		})
+	}
 }
 
 func TestEvaluation_runtimes(t *testing.T) {

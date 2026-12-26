@@ -289,7 +289,7 @@ main() {
 
 	echo
 	echo "Next steps:"
-	printf '  %-34s %s\n' "desklet host connect" "let Desklet run agents on this computer" \
+	printf '  %-34s %s\n' "desklet setup" "let Desklet run agents on this computer" \
 		"desklet login" "or use desklet from an agent you run yourself" \
 		"npx skills add $REPO" "and teach that agent the desklet commands"
 }

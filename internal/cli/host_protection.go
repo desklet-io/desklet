@@ -260,6 +260,10 @@ func (c Common) protection(dir *hoststate.Dir) host.Evaluator {
 	if c.seams.protection != nil {
 		return c.seams.protection(dir)
 	}
+	return c.realProtection(dir)
+}
+
+func (c Common) realProtection(dir *hoststate.Dir) *host.Protection {
 	exe, _ := os.Executable()
 	return host.NewProtection(host.ProtectionOpts{Dir: dir, Exe: exe, Log: c.logger()})
 }

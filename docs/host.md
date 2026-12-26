@@ -245,7 +245,8 @@ Desklet's own folders. Inside a listed folder, credential files (`.npmrc`, `.net
 `desklet host doctor` runs a fresh protection self-test. It prints what your computer and its agents connect to
 (apart from the git remotes and GitHub a delivery reaches), the
 programs with their keys, the read list, the programs agents can't run, git, GitHub CLI and the push sign-in the
-service sees (an ssh agent with keys or a credential helper), and each problem with its fix. It exits with 1 when
+service sees (an ssh agent with keys or a credential helper), and each problem with its fix. It also starts each
+protected program once, only to read its version, and names one that can't start in the sandbox. It exits with 1 when
 protection is unavailable. On Linux the service sees the systemd user manager's environment, not your terminal's: to
 push over ssh, run `systemctl --user import-environment SSH_AUTH_SOCK` after each login, or use a credential helper.
 
