@@ -108,6 +108,9 @@ desklet completion powershell >> $PROFILE                                # Power
 | scoop | `scoop update desklet` |
 | `go install` | the same `go install …@latest` line |
 
+If this computer runs your agents, run `desklet setup` after the update: the host keeps running the old version until it
+restarts. Docker needs no setup: the update line starts a new container.
+
 ## Uninstalling
 
 ```bash
