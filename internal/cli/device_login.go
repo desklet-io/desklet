@@ -34,9 +34,9 @@ func (c Common) authorize(d deviceLogin) (oauth.Token, error) {
 	case d.scope != hostScope:
 		p.info("Open %s and check that it shows %s", clean(link), clean(dc.UserCode))
 	case opened:
-		p.info("Type this code on the page that opens (%s):\n%s", clean(link), clean(dc.UserCode))
+		p.info("\nType this code on the page that opens (%s):\n\n    %s\n", clean(link), clean(dc.UserCode))
 	default:
-		p.info("Open this page: %s\nType this code on it:\n%s", clean(link), clean(dc.UserCode))
+		p.info("\nOpen this page: %s\nType this code on it:\n\n    %s\n", clean(link), clean(dc.UserCode))
 	}
 	if d.note != "" {
 		p.info("%s", d.note)

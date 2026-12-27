@@ -208,7 +208,7 @@ func TestHostConnectCommand_Execute_verificationURI(t *testing.T) {
 			} else {
 				assert.Empty(t, opened)
 			}
-			assert.Contains(t, stderr(c), tc.prompt+"\nABCD-EFGH\n", "the code is typed by hand, so it gets its own line")
+			assert.Contains(t, stderr(c), tc.prompt+"\n\n    ABCD-EFGH\n\n", "the code is typed by hand, so it stands apart")
 			assert.NotContains(t, stdout(c), "ABCD-EFGH")
 		})
 	}
