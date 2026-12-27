@@ -24,6 +24,15 @@ const (
 	setupGuide   = "https://github.com/desklet-io/desklet/blob/master/docs/host.md"
 	pasteAgain   = "open a new terminal window and paste the same line again"
 	updateScript = "curl -fsSL https://raw.githubusercontent.com/desklet-io/desklet/master/install.sh | sh"
+
+	wslIdleText = `Windows stops WSL, and Desklet with it, soon after you close the last WSL window.
+To keep agents working, add this to the file .wslconfig in your Windows user folder:
+
+  [general]
+  instanceIdleTimeout=-1
+
+Then run ` + "`wsl --shutdown`" + ` in PowerShell and open WSL again.
+How to do it: ` + setupGuide + `#windows`
 )
 
 type SetupCommand struct {
@@ -105,11 +114,18 @@ func (cmd *SetupCommand) Execute([]string) error {
 	}
 
 	p := cmd.printer()
+	if !runsItself && inWSL() {
+		p.info("\n%s", wslIdleText)
+	}
 	if p.json {
 		return p.printJSON(setupView{Server: server, Connected: true, Installed: true, Program: program, SignedIn: program != ""})
 	}
 	_, err = fmt.Fprintln(p.out, "\nDone. Go back to Desklet in your browser.")
 	return err
+}
+
+func inWSL() bool {
+	return os.Getenv("WSL_DISTRO_NAME") != ""
 }
 
 func (cmd *SetupCommand) checkProtection(dir *hoststate.Dir) (host.Evaluation, error) {
@@ -192,7 +208,7 @@ func (cmd *SetupCommand) checkService(dir *hoststate.Dir) (runsItself bool, err 
 		const problem = "Desklet can't start by itself on this computer yet: "
 		_, noSystemd := os.Stat("/run/systemd/system")
 		switch {
-		case noSystemd != nil && os.Getenv("WSL_DISTRO_NAME") != "":
+		case noSystemd != nil && inWSL():
 			cmd.showCommands(problem+"systemd is off in WSL.", "", []string{`printf '[boot]\nsystemd=true\n' | sudo tee -a /etc/wsl.conf`})
 			cmd.showCommands("Then restart WSL, open it again and paste the same line.", "PowerShell on Windows",
 				[]string{"wsl --shutdown"})
@@ -324,6 +340,10 @@ func (cmd *SetupCommand) startStep(dir *hoststate.Dir) error {
 	}
 	if err := install.install(dir, svc, want, dropped); err != nil {
 		return err
+	}
+	if inWSL() {
+		p.info("Desklet now runs in WSL, and starts whenever you open it.")
+		return nil
 	}
 	p.info("Desklet now runs on this computer, and starts whenever you log in.")
 	if install.KeepAwake && runtime.GOOS == "darwin" {

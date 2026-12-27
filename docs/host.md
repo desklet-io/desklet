@@ -12,7 +12,7 @@ It's part of `desklet`, so install it any way from [Installation](../README.md#i
 | What | Needs |
 |---|---|
 | macOS | nothing extra: the sandbox is Seatbelt |
-| Linux and WSL 2 | bubblewrap ([Linux](#linux)); systemd with a user session, to start when you log in |
+| Linux and WSL 2 | bubblewrap ([Linux](#linux)); systemd with a user session, to start when you log in; on WSL 2, [one setting](#windows) to keep running |
 | Native Windows and WSL 1 | no sandbox ([Windows](#windows)) |
 | Claude Code (`claude`) | 2.1.303 or newer |
 | Codex (`codex`) | 0.160.1 or newer |
@@ -300,11 +300,26 @@ a new computer, takes both back and says how to allow them again.
 
 ## Windows
 
-Run the host inside WSL 2, where it uses bubblewrap as on Linux. Native Windows and WSL 1 have no sandbox. Agents there
-start only after `desklet host allow-unprotected` (`--off` takes it back), and they take tasks only from you, never from
-a person you shared a desk with. An unprotected agent can read and change any file your user can, including the host's
-own files and its connection. The same switch lets agents run on any computer where protection is off or fails, with
-the same rule.
+Run the host inside WSL 2, where it uses bubblewrap as on Linux.
+
+Windows stops WSL, and the host with it, soon after you close the last WSL window. To keep agents working:
+
+1. In PowerShell, open the settings file, and let Notepad create it if it asks: `notepad "$env:USERPROFILE\.wslconfig"`
+2. Add these lines and save. If the file already has a `[general]` section, add only the second line to it:
+
+   ```ini
+   [general]
+   instanceIdleTimeout=-1
+   ```
+
+3. Run `wsl --shutdown`, then open WSL again.
+
+This keeps all of WSL running, not only Desklet. After you restart Windows, open WSL once: the host starts with it.
+
+Native Windows and WSL 1 have no sandbox. Agents there start only after `desklet host allow-unprotected` (`--off` takes
+it back), and they take tasks only from you, never from a person you shared a desk with. An unprotected agent can read
+and change any file your user can, including the host's own files and its connection. The same switch lets agents run on
+any computer where protection is off or fails, with the same rule.
 
 The host still refuses folders that hold your system, your home folder as a whole, the settings and keys of your
 programs (`~/.ssh`, `~/.config`, `~/Library`, …) and the root of a drive, cloud drives included.

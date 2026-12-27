@@ -238,6 +238,9 @@ If something is missing, setup says what to get, then checks again.
 Desklet then runs on this computer, now and whenever you log in. If setup stops halfway, paste the same line again: it
 skips what is already done.
 
+On Windows, WSL stops soon after you close its last window, and the agents with it.
+[One setting](docs/host.md#windows) keeps it running.
+
 **Add a project** the agent may work in. Without one, it works only with your desks:
 
 ```bash

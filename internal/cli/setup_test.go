@@ -266,6 +266,16 @@ func TestSetupCommand_Execute(t *testing.T) {
 	}
 }
 
+func TestSetupCommand_wsl(t *testing.T) {
+	t.Setenv("WSL_DISTRO_NAME", "Ubuntu")
+	c, _, _ := setupCommon(t, fakedesklet.New(t, fakedesklet.Opts{}), fakeRuntime(t))
+
+	require.NoError(t, runCmd(c, &SetupCommand{Args: SetupArgs{Program: "fakert"}}))
+
+	assert.Contains(t, stderr(c), "instanceIdleTimeout=-1", "WSL stops the host when its last window closes")
+	assert.NotContains(t, stderr(c), "whenever you log in")
+}
+
 func TestSetupCommand_Execute_json(t *testing.T) {
 	t.Parallel()
 	srv := fakedesklet.New(t, fakedesklet.Opts{})
