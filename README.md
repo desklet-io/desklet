@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/desklet-io/desklet/actions/workflows/ci.yml"><img src="https://github.com/desklet-io/desklet/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
-  <a href="https://github.com/desklet-io/desklet/releases/latest"><img src="https://img.shields.io/github/v/release/desklet-io/desklet?sort=semver" alt="Latest release"></a>
+  <a href="https://github.com/desklet-io/desklet/releases/latest"><img src="https://img.shields.io/github/v/release/desklet-io/desklet?sort=semver&color=blue" alt="Latest release"></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/desklet-io/desklet" alt="Go version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <a href="docs/verifying.md"><img src="https://img.shields.io/badge/releases-signed%20%C2%B7%20attested%20%C2%B7%20notarized-2ea44f" alt="Signed, attested and notarized releases"></a>
