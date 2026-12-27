@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/desklet-io/desklet/internal/display"
+	"github.com/desklet-io/desklet/internal/folders"
 )
 
 const maxHiddenPrograms = 8
@@ -28,7 +29,7 @@ func Hidden(pathEnv string, roots []string, rules ReadListRules) []HiddenFolder 
 	var seen []string
 	for _, entry := range filepath.SplitList(pathEnv) {
 		entry = filepath.Clean(entry)
-		if !filepath.IsAbs(entry) || containsPath(seen, entry) {
+		if !filepath.IsAbs(entry) || folders.OnWindowsDrive(entry) || containsPath(seen, entry) {
 			continue
 		}
 		seen = append(seen, entry)

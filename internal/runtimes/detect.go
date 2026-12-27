@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/desklet-io/desklet/internal/folders"
 	"github.com/desklet-io/desklet/internal/gateway"
 	"github.com/desklet-io/desklet/internal/hoststate"
 	"github.com/desklet-io/desklet/internal/proc"
@@ -330,7 +331,7 @@ func lookPath(name string, env []string) (string, bool) {
 	}
 
 	for _, dir := range filepath.SplitList(EnvValue(env, "PATH")) {
-		if dir == "" || !filepath.IsAbs(dir) {
+		if dir == "" || !filepath.IsAbs(dir) || folders.OnWindowsDrive(dir) {
 			continue
 		}
 		if path, ok := executable(filepath.Join(dir, name), env); ok {
