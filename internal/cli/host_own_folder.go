@@ -7,17 +7,20 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/desklet-io/desklet/internal/folders"
 	"github.com/desklet-io/desklet/internal/hoststate"
 )
 
-const ownFolderName = "Desklet"
+const (
+	ownFolderName = "Desklet"
+	finderFile    = ".DS_Store"
+)
 
-// the computer offers its own folder once, so a folder the person removed never comes back by itself
 func (c Common) addOwnFolder(dir *hoststate.Dir) (*hoststate.Folder, error) {
 	cfg, err := dir.LoadConfig()
-	if err != nil || cfg.OwnFolderDone {
+	if err != nil || hasOwnFolder(cfg) {
 		return nil, err
 	}
 
@@ -27,20 +30,15 @@ func (c Common) addOwnFolder(dir *hoststate.Dir) (*hoststate.Folder, error) {
 	}
 
 	var added *hoststate.Folder
-	var skipped error
-
 	_, err = dir.UpdateConfig(c.Ctx, func(cfg *hoststate.Config) error {
-		if cfg.OwnFolderDone {
+		if hasOwnFolder(*cfg) {
 			return nil
 		}
-		cfg.OwnFolderDone = true
 
 		f, err := ownFolder(c.Ctx, rules, *cfg)
 		if err != nil {
-			skipped = err
-			return nil
+			return err
 		}
-
 		cfg.Folders = append(cfg.Folders, f)
 		added = &f
 		return nil
@@ -48,7 +46,11 @@ func (c Common) addOwnFolder(dir *hoststate.Dir) (*hoststate.Folder, error) {
 	if err != nil {
 		return nil, err
 	}
-	return added, skipped
+	return added, nil
+}
+
+func hasOwnFolder(cfg hoststate.Config) bool {
+	return slices.ContainsFunc(cfg.Folders, func(f hoststate.Folder) bool { return f.Own })
 }
 
 func ownFolder(ctx context.Context, rules folders.Rules, cfg hoststate.Config) (hoststate.Folder, error) {
@@ -86,7 +88,7 @@ func emptyFolder(path string) (made bool, err error) {
 	if err != nil {
 		return false, err
 	}
-	if len(entries) > 0 {
+	if slices.ContainsFunc(entries, func(e fs.DirEntry) bool { return e.Name() != finderFile }) {
 		return false, fmt.Errorf("%s is not empty", displayPath(path))
 	}
 	return false, nil

@@ -34,7 +34,7 @@ func (cmd *HostFolderRemoveCommand) Execute([]string) error {
 			return noFolder(cmd.Args.Folder)
 		}
 		removed = c.Folders[i]
-		if err := dir.FolderInUse(removed); err != nil {
+		if err := dir.CheckRemovable(removed); err != nil {
 			return err
 		}
 		c.Folders = slices.Delete(c.Folders, i, i+1)

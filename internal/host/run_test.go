@@ -87,6 +87,7 @@ type harness struct {
 	dir       *hoststate.Dir
 	repo      string
 	git       bool
+	own       bool
 	rules     string
 	fld       string
 	opts      runOpts
@@ -154,7 +155,8 @@ func (h *harness) start(t *testing.T, st fakedesklet.StartRun, worktrees bool, f
 		d := h.runtime(t, flags...)
 		rt = &d
 	}
-	r = newRunner(h.opts, start, runFolder{Path: h.repo, Label: "repo", Git: h.git, Copies: worktrees, Rules: h.rules}, *rt,
+	r = newRunner(h.opts, start, runFolder{Path: h.repo, Label: "repo", Git: h.git, Copies: worktrees, Own: h.own,
+		Rules: h.rules}, *rt,
 		hoststate.Run{Run: run, Task: start.Task.ID, Agent: start.Agent.ID, Folder: start.Agent.Folder, Runtime: "fake"})
 	r.protected, r.computer = h.protected, "Mac"
 	go r.run(context.Background())
@@ -567,7 +569,52 @@ func TestRunner_followUp(t *testing.T) {
 	assert.Equal(t, "Blue it is.", v.Answer)
 	assert.Equal(t, []string{"call: resume\nmode: default\nset: model=default effort=default\n\n" +
 		"\"Ann\" (owner) wrote:\n  Now blue.\n  #fake say Blue it is.\n" +
-		"Attachments: itm_9"}, readRecords(t, record), "the resumed session gets the person's message alone, not the task again")
+		"Attachments: itm_9\n\n" + fmt.Sprintf(promptCwd, h.repo)}, readRecords(t, record),
+		"the resumed session gets the person's message and its folder, not the task again")
+}
+
+func TestRunner_ownFolder(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		own     bool
+		session string
+	}{
+		{name: "a new session in the own folder", own: true},
+		{name: "a continued session in the own folder", own: true, session: "sess_prev"},
+		{name: "a new session in a project folder"},
+		{name: "a continued session in a project folder", session: "sess_prev"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			h := newHarness(t)
+			record := h.record(t)
+			h.git = false
+			h.own = tt.own
+			h.repo = filepath.Join(t.TempDir(), "Desklet")
+			if !tt.own {
+				require.NoError(t, os.Mkdir(h.repo, 0o700))
+			}
+
+			st := fakedesklet.StartRun{Task: fakedesklet.StartTask{Title: "Ask", Instruction: "#fake say done"}}
+			if tt.session != "" {
+				st.Resume = &fakedesklet.StartResume{Session: tt.session}
+				st.FollowUp = &fakedesklet.FollowUp{Text: "#fake say done", From: fakedesklet.From{Role: "owner"}}
+			}
+			r, run := h.start(t, st, false)
+			waitRun(t, r)
+			v := h.srv.Run(run)
+			require.Equal(t, fakedesklet.RunFinished, v.State, "a run makes the own folder when it is gone: %s", v.Error)
+
+			records := readRecords(t, record)
+			require.NotEmpty(t, records)
+			assert.Equal(t, tt.own, strings.Contains(records[0], promptOwnFolder))
+			assert.Equal(t, tt.session != "", strings.Contains(records[0], fmt.Sprintf(promptCwd, h.repo)))
+		})
+	}
 }
 
 func TestRunner_copyPrompt(t *testing.T) {

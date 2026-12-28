@@ -17,7 +17,11 @@ func ResolvePath(p string) string {
 	return abs
 }
 
-func (d *Dir) FolderInUse(f Folder) error {
+func (d *Dir) CheckRemovable(f Folder) error {
+	if f.Own {
+		return fmt.Errorf("%s is the computer's own folder, where agents without a project work: it stays", f.Label)
+	}
+
 	recs, err := d.Runs()
 	if err != nil {
 		return err

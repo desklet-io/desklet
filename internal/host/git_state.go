@@ -2,8 +2,12 @@ package host
 
 import (
 	"context"
+	"errors"
+	"io/fs"
 	"log/slog"
+	"os"
 	"reflect"
+	"slices"
 	"time"
 
 	"github.com/desklet-io/desklet/internal/forge"
@@ -65,6 +69,25 @@ func folderBranches(ctx context.Context, g *gitops.Git, list []hoststate.Folder,
 	return out
 }
 
+// the own folder stays in the list, since a run makes it again
+func presentFolders(list []hoststate.Folder) []hoststate.Folder {
+	return slices.DeleteFunc(slices.Clone(list), func(f hoststate.Folder) bool {
+		if f.Own {
+			return false
+		}
+		_, err := os.Stat(f.Path)
+		return errors.Is(err, fs.ErrNotExist)
+	})
+}
+
+func folderPaths(list []hoststate.Folder) []string {
+	paths := make([]string, 0, len(list))
+	for _, f := range list {
+		paths = append(paths, f.Path)
+	}
+	return paths
+}
+
 func (c *connector) wakeBranches() {
 	select {
 	case c.branchWake <- struct{}{}:
@@ -79,10 +102,12 @@ func (c *connector) checkBranches(ctx context.Context) {
 		return
 	}
 
-	now := folderBranches(ctx, c.sup.opts.Git, cfg.Folders, c.log)
+	present := presentFolders(cfg.Folders)
+	now := folderBranches(ctx, c.sup.opts.Git, present, c.log)
 	git, gh := gitTools(ctx, c.sup.opts.Git, c.sup.opts.Forge)
 	c.mu.Lock()
-	same := reflect.DeepEqual(now, c.branches) && reflect.DeepEqual(git, c.git) && gh == c.gh
+	same := slices.Equal(folderPaths(present), c.folders) && reflect.DeepEqual(now, c.branches) &&
+		reflect.DeepEqual(git, c.git) && gh == c.gh
 	c.mu.Unlock()
 	if !same {
 		c.markStale()

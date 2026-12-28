@@ -75,6 +75,7 @@ type connector struct {
 	revision int
 	staleGen int
 	reported []hostapi.Runtime
+	folders  []string
 	branches map[string]*hostapi.Branches
 	git      *hostapi.GitState
 	gh       string
@@ -138,6 +139,7 @@ func (c *connector) report(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	cfg.Folders = presentFolders(cfg.Folders)
 
 	c.mu.Lock()
 	cached, gen, staleGen := c.eval, c.evalGen, c.staleGen
@@ -195,7 +197,7 @@ func (c *connector) report(ctx context.Context) error {
 	if c.staleGen == staleGen {
 		c.revision = cfg.Revision
 	}
-	c.reported, c.branches, c.git, c.gh = rts, branches, st.Git, st.GH
+	c.reported, c.folders, c.branches, c.git, c.gh = rts, folderPaths(cfg.Folders), branches, st.Git, st.GH
 	c.reportedFullAccess = fullAccess
 	c.mu.Unlock()
 	c.status(func(s *hoststate.Status) {

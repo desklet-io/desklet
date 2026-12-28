@@ -280,7 +280,7 @@ func (s *Supervisor) admit(rec hoststate.Run, refusal string, busy int) string {
 }
 
 func runFolderOf(f hoststate.Folder) runFolder {
-	return runFolder{Path: f.Path, Label: f.Label, Git: f.Git, Copies: f.Copies(), Rules: f.Rules}
+	return runFolder{Path: f.Path, Label: f.Label, Git: f.Git, Copies: f.Copies(), Own: f.Own, Rules: f.Rules}
 }
 
 func (s *Supervisor) Ask(ctx context.Context, seq int64, a hostapi.Ask) {
@@ -893,7 +893,7 @@ func (s *Supervisor) removeFolder(ctx context.Context, id string) error {
 		if i < 0 {
 			return errUnknownFolder
 		}
-		if err := s.opts.Dir.FolderInUse(c.Folders[i]); err != nil {
+		if err := s.opts.Dir.CheckRemovable(c.Folders[i]); err != nil {
 			return err
 		}
 		c.Folders = slices.Delete(c.Folders, i, i+1)

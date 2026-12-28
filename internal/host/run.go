@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -51,6 +52,7 @@ const (
 
 const (
 	textWorktree     = "Could not set up a place to work without touching the folder: %s."
+	textOwnFolder    = "Could not make the ~/Desklet folder again."
 	textOldGit       = "Desklet needs git %d.%d or newer to run agents in a git folder."
 	textPRHead       = "Could not get the latest commits of pull request #%d from its remote."
 	textFromHead     = "Started from the last commit: your uncommitted files could not be brought along."
@@ -153,6 +155,7 @@ type runFolder struct {
 	Label  string
 	Git    bool
 	Copies bool
+	Own    bool
 	Rules  string
 }
 
@@ -526,6 +529,10 @@ func (r *runner) begin(ctx context.Context) error {
 		return errStopped
 	}
 
+	if err := r.makeOwnFolder(); err != nil {
+		return err
+	}
+
 	// older git ignores GIT_ATTR_SOURCE and would read the .gitattributes the agent writes
 	if r.folder.Git {
 		if v, err := r.opts.Git.Version(ctx); err != nil || !gitops.Supported(v) {
@@ -617,6 +624,17 @@ func (r *runner) begin(ctx context.Context) error {
 	return r.post(ctx, req)
 }
 
+func (r *runner) makeOwnFolder() error {
+	if !r.folder.Own {
+		return nil
+	}
+	if err := os.Mkdir(r.folder.Path, 0o700); err != nil && !errors.Is(err, fs.ErrExist) {
+		r.log.Warn("could not make the computer's own folder", "err", err)
+		return failf(textOwnFolder)
+	}
+	return nil
+}
+
 // startFrom answers the branch a copy starts from and, for a pull request follow-up, the head fetched from its remote
 func (r *runner) startFrom(ctx context.Context) (from, at string, err error) {
 	pr := r.start.PullRequest
@@ -645,6 +663,12 @@ func (r *runner) startFrom(ctx context.Context) (from, at string, err error) {
 
 func (r *runner) firstText() string {
 	text := firstPrompt(r.start, r.resumed)
+	if r.resumed {
+		text += "\n\n" + cwdPrompt(r.rec.Cwd)
+	}
+	if r.folder.Own {
+		text += "\n\n" + promptOwnFolder
+	}
 	if block := r.copyPrompt(); block != "" {
 		text += "\n\n" + block
 	}

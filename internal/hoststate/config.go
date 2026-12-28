@@ -23,7 +23,6 @@ type Config struct {
 	FullAccessAllowedAt  *time.Time `json:"fullAccessAllowedAt,omitempty"`
 	Protection           Protection `json:"protection"`
 	Folders              []Folder   `json:"folders"`
-	OwnFolderDone        bool       `json:"ownFolderDone,omitempty"`
 }
 
 type Protection struct {

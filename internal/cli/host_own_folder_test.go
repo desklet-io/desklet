@@ -25,6 +25,10 @@ func TestCommon_addOwnFolder(t *testing.T) {
 		{name: "an empty folder is taken as it is", wantDir: true, prepare: func(t *testing.T, env hostEnv) {
 			require.NoError(t, os.Mkdir(filepath.Join(env.home, "Desklet"), 0o755))
 		}},
+		{name: "a folder that only Finder wrote to is empty", wantDir: true, prepare: func(t *testing.T, env hostEnv) {
+			require.NoError(t, os.Mkdir(filepath.Join(env.home, "Desklet"), 0o755))
+			require.NoError(t, os.WriteFile(filepath.Join(env.home, "Desklet", ".DS_Store"), []byte("x"), 0o600))
+		}},
 		{name: "a folder with files stays the person's", wantErr: "is not empty", wantDir: true,
 			prepare: func(t *testing.T, env hostEnv) {
 				require.NoError(t, os.Mkdir(filepath.Join(env.home, "Desklet"), 0o755))
@@ -66,16 +70,23 @@ func TestCommon_addOwnFolder(t *testing.T) {
 
 			cfg, err := env.dir.LoadConfig()
 			require.NoError(t, err)
-			assert.True(t, cfg.OwnFolderDone, "the computer offers its folder once, added or not")
+			if tc.wantErr != "" {
+				assert.False(t, hasOwnFolder(cfg), "a folder that cannot be taken is not listed")
+				return
+			}
+
+			again, err := c.addOwnFolder(env.dir)
+			require.NoError(t, err)
+			assert.Nil(t, again, "a listed folder is not added twice")
 
 			_, err = env.dir.UpdateConfig(t.Context(), func(cfg *hoststate.Config) error {
 				cfg.Folders = nil
 				return nil
 			})
 			require.NoError(t, err)
-			again, err := c.addOwnFolder(env.dir)
+			again, err = c.addOwnFolder(env.dir)
 			require.NoError(t, err)
-			assert.Nil(t, again, "a removed folder never comes back by itself")
+			assert.Equal(t, got, again, "a removed folder comes back at the next start")
 		})
 	}
 }
@@ -91,8 +102,4 @@ func TestCommon_addOwnFolder_unknownHome(t *testing.T) {
 
 	_, statErr := os.Stat("Desklet")
 	assert.True(t, os.IsNotExist(statErr), "no folder is made in the working directory")
-
-	cfg, err := env.dir.LoadConfig()
-	require.NoError(t, err)
-	assert.False(t, cfg.OwnFolderDone, "the offer waits for a run that knows the home folder")
 }

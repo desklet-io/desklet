@@ -439,6 +439,14 @@ func TestSupervisor_RemoveFolder(t *testing.T) {
 			setup: func(t *testing.T, h *harness) {
 				require.NoError(t, h.dir.SaveRun(hoststate.Run{Run: "run_busy", Cwd: filepath.Join(h.repo, "src")}))
 			}},
+		{name: "the computer's own folder", folder: func(h *harness) string { return h.fld },
+			setup: func(t *testing.T, h *harness) {
+				_, err := h.dir.UpdateConfig(context.Background(), func(c *hoststate.Config) error {
+					c.Folders[0].Own = true
+					return nil
+				})
+				require.NoError(t, err)
+			}},
 		{name: "an unknown folder", folder: func(*harness) string { return "fld_unknown" }},
 		{name: "a folder already gone from the config", folder: func(h *harness) string { return h.fld },
 			setup: func(t *testing.T, h *harness) {

@@ -3,6 +3,8 @@ package host
 import (
 	"context"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -83,11 +85,13 @@ func TestConnector_checkBranches(t *testing.T) {
 	t.Parallel()
 
 	ctx := context.Background()
-	repo := gittest.Repo(t, true)
+	repo, plain := gittest.Repo(t, true), filepath.Join(t.TempDir(), "plain")
+	require.NoError(t, os.Mkdir(plain, 0o755))
 	dir, err := hoststate.Open(t.TempDir())
 	require.NoError(t, err)
 	_, err = dir.UpdateConfig(ctx, func(c *hoststate.Config) error {
-		c.Folders = []hoststate.Folder{{Path: repo, Label: "repo", Git: true}, {Path: t.TempDir(), Label: "plain"}}
+		c.Folders = []hoststate.Folder{{Path: repo, Label: "repo", Git: true}, {Path: plain, Label: "plain"},
+			{Path: filepath.Join(t.TempDir(), "gone"), Label: "Desklet", InPlace: true, Own: true}}
 		return nil
 	})
 	require.NoError(t, err)
@@ -97,6 +101,8 @@ func TestConnector_checkBranches(t *testing.T) {
 	c := &connector{dir: dir, log: slog.New(slog.DiscardHandler), sup: sup}
 	cfg, err := dir.LoadConfig()
 	require.NoError(t, err)
+	c.folders = folderPaths(presentFolders(cfg.Folders))
+	assert.Len(t, c.folders, 3, "the own folder is listed also when it is gone, since a run makes it again")
 	c.branches = folderBranches(ctx, g, cfg.Folders, c.log)
 	c.git, c.gh = gitTools(ctx, g, sup.opts.Forge)
 	assert.Equal(t, map[string]*hostapi.Branches{repo: {Names: []string{"master"}, Head: "master"}}, c.branches,
@@ -113,4 +119,10 @@ func TestConnector_checkBranches(t *testing.T) {
 	sup.opts.Forge = fakeForge{state: forge.StateReady}
 	c.checkBranches(ctx)
 	assert.Equal(t, 2, c.staleGen, "a GitHub CLI sign-in is reported, so pull requests open without a restart")
+
+	_, c.gh = gitTools(ctx, g, sup.opts.Forge)
+	require.NoError(t, os.Remove(plain))
+	c.checkBranches(ctx)
+	assert.Equal(t, 3, c.staleGen, "a folder deleted from the disk is reported, so its agents move")
+	assert.NotContains(t, folderPaths(presentFolders(cfg.Folders)), plain)
 }

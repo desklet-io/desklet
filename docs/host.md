@@ -73,10 +73,15 @@ running instead of `desklet host install`.
 - `desklet host connect` prints a code that you type on the page it opens. Never type a code someone else gave you.
 - Connecting to a server other than desklet.io, your login's or the one this computer already uses asks you to type
   its host name, so it needs a terminal.
-- `desklet host connect` also adds an empty `~/Desklet` once, for agents that work only with your desks: in Desklet it
-  shows as **Only your desks**. With no project, skip `desklet host folder add`. A `~/Desklet` that already holds
-  files, or one inside a git repository, stays as it is and isn't added. Remove it like any folder, and the host
-  doesn't add it again.
+- `desklet host connect` and every start of the host add an empty `~/Desklet` when it isn't in the list, for agents that
+  work only with your desks: in Desklet it shows as **Only your desks**. With no project, skip
+  `desklet host folder add`. A `~/Desklet` that isn't in the list and already holds files, or is inside a git
+  repository, stays as it is and isn't added. It can't be removed from the list, and the host makes it again when an
+  agent works there and it is gone.
+- An agent in `~/Desklet` works with your desks, notes and knowledge bases. When a task needs files on your computer, it
+  asks you for a folder. Pick one in Desklet, and the agent goes on with the same task there.
+- When you delete or move a project folder, the host stops reporting it within a minute, and Desklet moves its agents to
+  `~/Desklet`. An agent with [full access](#full-access) isn't moved: pick another folder for it.
 - **Add → Agent…** in Desklet's header also opens **Add an agent**. Its **More settings** hold the agent's model and
   effort and who can give it tasks.
 - If the agent needs package downloads or a toolchain outside its folder, see [The network rule](#the-network-rule)
@@ -513,7 +518,7 @@ power settings yourself. To run the host on an always-on server, use the contain
 | `desklet host allow-unprotected [--yes] [--off]` | lets unprotected agents run, for your tasks only |
 | `desklet host allow-full-access [--yes] [--off]` | lets agents that can change any of your files run, for your tasks only |
 | `desklet host folder add <path> [--label=…] [--in-place]` | lets agents work in a folder |
-| `desklet host folder remove <path\|label>` | stops agents from using a folder |
+| `desklet host folder remove <path\|label>` | stops agents from using a folder; `~/Desklet` stays |
 | `desklet host folder list` | lists the folders, each in a "separate copy" or "in place" |
 | `desklet host folder rules <path\|label> [<file>] [--clear]` | shows, sets or clears a non-git folder's rules |
 | `desklet host folder deliver <path\|label> <none\|merge\|push\|pr>` | sets how far Desklet may deliver a git folder's changes |

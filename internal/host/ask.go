@@ -62,6 +62,10 @@ func (r *runner) askRun(ctx context.Context) error {
 		return failf(textNoReopen)
 	}
 
+	if err := r.makeOwnFolder(); err != nil {
+		return err
+	}
+
 	cwd := cmp.Or(r.rec.Worktree, r.folder.Path)
 	r.rec.Cwd = cwd
 	if w, ok, err := r.opts.Dir.LoadWorktree(r.start.Task.ID); err == nil && ok && r.rec.Worktree != "" {
@@ -185,7 +189,7 @@ func (r *runner) askTurn(ctx context.Context) (string, error) {
 	})
 	defer limit.Stop()
 
-	reason, err := r.prompt(r.agentCtx, askPrompt(*r.ask), false)
+	reason, err := r.prompt(r.agentCtx, askPrompt(*r.ask)+"\n\n"+cwdPrompt(r.rec.Cwd), false)
 	r.checkGit(ctx)
 	if err != nil {
 		return "", r.agentFailure(r.agentCtx, err)

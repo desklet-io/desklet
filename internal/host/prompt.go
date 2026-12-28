@@ -64,6 +64,13 @@ const (
 	promptResumed   = "Your previous attempt was interrupted; check what is already done and continue."
 	promptContinue  = "The computer stopped while you were working. Continue where you left off."
 	promptAfterWait = "You ran out of usage earlier and it is available again. Continue where you left off."
+	promptCwd       = "Your working folder is now %s."
+	promptOwnFolder = "You have no project folder: you work in ~/Desklet, Desklet's own folder on this computer. Desks, " +
+		"notes and knowledge bases need no folder: work with them through Desklet's tools. When the task needs files " +
+		"on the computer, to read or to make, don't look for them elsewhere and don't make them here: call " +
+		`post_message with kind "answer" and needs_folder: true, say what you need the folder for, and end your turn. ` +
+		"Use that instead of a question: the person picks the folder there, and you go on with the task. Once the " +
+		"person says to work here, do, and don't ask for a folder again."
 	promptReply     = "%s replied:"
 	promptFollowUp  = "%s wrote:"
 	promptReplyAtts = "Attachments: %s"
@@ -178,6 +185,10 @@ func firstPrompt(s hostapi.Start, resumed bool) string {
 		parts = append(parts, promptResumed)
 	}
 	return strings.Join(parts, "\n\n")
+}
+
+func cwdPrompt(cwd string) string {
+	return fmt.Sprintf(promptCwd, display.OneLine(cwd))
 }
 
 type hiddenTools struct {
