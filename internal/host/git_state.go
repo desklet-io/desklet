@@ -10,6 +10,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/desklet-io/desklet/internal/folders"
 	"github.com/desklet-io/desklet/internal/forge"
 	"github.com/desklet-io/desklet/internal/gitops"
 	"github.com/desklet-io/desklet/internal/hostapi"
@@ -76,7 +77,7 @@ func presentFolders(list []hoststate.Folder) []hoststate.Folder {
 			return false
 		}
 		_, err := os.Stat(f.Path)
-		return errors.Is(err, fs.ErrNotExist)
+		return errors.Is(err, fs.ErrNotExist) && !folders.DiskGone(f.Path)
 	})
 }
 

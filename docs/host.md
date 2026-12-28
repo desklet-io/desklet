@@ -81,7 +81,8 @@ running instead of `desklet host install`.
 - An agent in `~/Desklet` works with your desks, notes and knowledge bases. When a task needs files on your computer, it
   asks you for a folder. Pick one in Desklet, and the agent goes on with the same task there.
 - When you delete or move a project folder, the host stops reporting it within a minute, and Desklet moves its agents to
-  `~/Desklet`. An agent with [full access](#full-access) isn't moved: pick another folder for it.
+  `~/Desklet`. An agent with [full access](#full-access) isn't moved: pick another folder for it. A folder on a disk
+  you unplugged stays in the list.
 - **Add → Agent…** in Desklet's header also opens **Add an agent**. Its **More settings** hold the agent's model and
   effort and who can give it tasks.
 - If the agent needs package downloads or a toolchain outside its folder, see [The network rule](#the-network-rule)
