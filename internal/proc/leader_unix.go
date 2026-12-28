@@ -80,6 +80,8 @@ func (l *leader) request(cmd, want string) (string, error) {
 	}
 
 	if _, err := l.control.WriteString(cmd + "\n"); err != nil {
+		// a supervisor that has just ended may have confirmed the empty run in a line not read yet
+		l.wait(leaderReply)
 		return "", l.gone(fmt.Errorf("send %s: %w", cmd, err))
 	}
 
