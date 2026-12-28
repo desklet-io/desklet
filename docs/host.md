@@ -81,6 +81,8 @@ running instead of `desklet host install`.
   `~/Desklet/<task id>`, and can change nothing else there. The host makes `~/Desklet` again when a task needs it, without
   adding it back to the list, and removes a task's folder at the end only when it is empty. When `~/Desklet` is a link, a
   file or inside a git repository, the task fails and asks you to pick a folder.
+- When such a task turns out to need your project, the agent asks you for its folder. Pick one in Desklet, and the agent
+  goes on with the same task there.
 - **Add → Agent…** in Desklet's header also opens **Add an agent**. Its **More settings** hold the agent's model and
   effort and who can give it tasks.
 - If the agent needs package downloads or a toolchain outside its folder, see [The network rule](#the-network-rule)

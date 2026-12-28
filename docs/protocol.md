@@ -270,6 +270,13 @@ POST /runs/{run}/state {state: finished, answer?}  or {state: failed, error}
   short last message names it, in each program's own words. The vendor's text stays out of `host.log`. The task waits
   in the queue until a minute after the reset (an hour when it is unknown), up to 3 times until a person writes, and
   the next `start` carries `recovered: usage` with `resume`. The server lists `usage_wait` in `features`.
+- **A folder for a desk-only run:** the prompt of a run with `agent.desk_only` tells the agent to ask with
+  `post_message`, `needs_folder: true`, when the task needs the person's project files; without `folder_question` in
+  the server's `features` the agent asks in plain words. When the person picks a folder, the server ends the waiting
+  run with a `cancel`, and the next `start` names that folder and carries `recovered: folder` with `resume`. A reopened
+  session is told to continue there; a new one gets the task again and is told to read the messages with `get_task`.
+- **A session in another folder:** the host keeps the folder each work session last ran in, and tells a session reopened
+  in another one that its working folder changed.
 - **The end:** changes, the patch and the report come before `finished`, in that order. Which of them are sent depends
   on the agent's work log setting ("What each work log setting sends"). A separate copy's changes wait for the owner's
   `apply` or `discard`; the host answers with `POST /runs/{run}/copy`

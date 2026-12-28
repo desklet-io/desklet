@@ -146,6 +146,7 @@ type runOpts struct {
 	Released       func(run string)
 	Evaluation     func() Evaluation
 	RestartStep    func(step string)
+	ServerHas      func(feature string) bool
 }
 
 type runFolder struct {
@@ -224,6 +225,7 @@ type runner struct {
 	canClose    bool
 	resumeVia   string
 	resumed     bool
+	moved       bool
 	way         runtimes.Payment
 	merge       *hoststate.CopyMerge
 	prompted    bool
@@ -614,6 +616,10 @@ func (r *runner) begin(ctx context.Context) error {
 	r.rec.SessionID = r.sessionID
 	r.save()
 	r.recordHomeSession()
+	r.noteMoved(cwd)
+	if err := r.opts.Dir.SetSessionFolder(r.sessionID, cwd); err != nil {
+		r.log.Warn("could not record the session's folder", "err", err)
+	}
 	req := hostapi.RunStateReq{State: stateRunning, RuntimeSessionID: r.sessionID, Branch: r.rec.Branch}
 	if r.start.Resume != nil {
 		req.Resumed = &r.resumed
@@ -649,6 +655,12 @@ func (r *runner) startFrom(ctx context.Context) (from, at string, err error) {
 
 func (r *runner) firstText() string {
 	text := firstPrompt(r.start, r.resumed)
+	if r.moved {
+		text += "\n\n" + movedPrompt(r.rec.Cwd)
+	}
+	if r.start.Agent.DeskOnly {
+		text += "\n\n" + deskOnlyPrompt(r.opts.ServerHas != nil && r.opts.ServerHas(hostapi.ServerFeatureFolderQuestion))
+	}
 	if block := r.copyPrompt(); block != "" {
 		text += "\n\n" + block
 	}

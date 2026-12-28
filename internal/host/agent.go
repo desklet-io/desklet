@@ -278,6 +278,18 @@ func (r *runner) session(ctx context.Context, cwd, url string) (acp.Session, err
 	return sess, nil
 }
 
+func (r *runner) noteMoved(cwd string) {
+	if !r.resumed {
+		return
+	}
+	last, err := r.opts.Dir.SessionFolder(r.sessionID)
+	if err != nil {
+		r.log.Warn("could not read the session's folder", "err", err)
+		return
+	}
+	r.moved = last != "" && last != cwd
+}
+
 func (r *runner) setSession(id string) {
 	r.mu.Lock()
 	r.sessionID = id

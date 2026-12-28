@@ -103,6 +103,7 @@ func (r *runner) askRun(ctx context.Context) error {
 	r.rec.SessionID = r.sessionID
 	r.save()
 	r.recordHomeSession()
+	r.noteMoved(cwd)
 
 	before, statErr := changes.Stat(ctx, changes.Opts{Dir: cwd, Ignore: r.rt.Spec.Ignore})
 	if statErr != nil {
@@ -188,7 +189,11 @@ func (r *runner) askTurn(ctx context.Context) (string, error) {
 	})
 	defer limit.Stop()
 
-	reason, err := r.prompt(r.agentCtx, askPrompt(*r.ask), false)
+	text := askPrompt(*r.ask)
+	if r.moved {
+		text += "\n\n" + movedPrompt(r.rec.Cwd)
+	}
+	reason, err := r.prompt(r.agentCtx, text, false)
 	r.checkGit(ctx)
 	if err != nil {
 		return "", r.agentFailure(r.agentCtx, err)

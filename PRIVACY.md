@@ -115,7 +115,7 @@ From Claude Code's own `settings.json` (in `$CLAUDE_CONFIG_DIR`, else `~/.claude
 | What | macOS and Linux | Windows |
 |---|---|---|
 | The CLI's credentials (`credentials.json` and its lock) | `~/.config/desklet` (`$XDG_CONFIG_HOME/desklet` when set) | `%USERPROFILE%\.config\desklet` |
-| The host directory: its connection, config, run records, deliveries in progress, the programs' keys and sign-ins, adapters, review data and logs | `~/.desklet/host` | `%LocalAppData%\Desklet\host` |
+| The host directory: its connection, config, run records, the folder each agent session last worked in, deliveries in progress, the programs' keys and sign-ins, adapters, review data and logs | `~/.desklet/host` | `%LocalAppData%\Desklet\host` |
 | The login service `desklet host install` adds | macOS: `~/Library/LaunchAgents/io.desklet.host.plist`; Linux: `~/.config/systemd/user/desklet-host.service` | the scheduled task `Desklet Host` |
 | Separate copies of a git folder | `.desklet/worktrees/<task>` inside the folder | the same |
 | The folder for agents that work only with your desks | `~/Desklet` | `%USERPROFILE%\Desklet` |

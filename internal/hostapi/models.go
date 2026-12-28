@@ -39,11 +39,14 @@ const (
 	ServerFeatureResults  = "results"
 	ServerFeatureWithdraw = "withdraw"
 	ServerFeaturePRs      = "pull_requests"
+
+	ServerFeatureFolderQuestion = "folder_question"
 )
 
 const Protocol = 1
 
-var ServerFeatures = []string{ServerFeatureHead, ServerFeatureResults, ServerFeatureWithdraw, ServerFeaturePRs}
+var ServerFeatures = []string{ServerFeatureHead, ServerFeatureResults, ServerFeatureWithdraw, ServerFeaturePRs,
+	ServerFeatureFolderQuestion}
 
 const (
 	AckApplied     = "applied"

@@ -79,6 +79,7 @@ type SupervisorOpts struct {
 	Rereport       func(ctx context.Context) error
 	Stale          func()
 	CheckBranches  func()
+	ServerHas      func(feature string) bool
 	Changed        func()
 	StartTimeout   time.Duration
 	Backoff        time.Duration
@@ -168,6 +169,7 @@ func NewSupervisor(opts SupervisorOpts) *Supervisor {
 			Exe: opts.Exe, Env: opts.Env, Wrap: opts.Wrap, Leader: opts.Leader,
 			Version: opts.Version, StartTimeout: opts.StartTimeout, Backoff: cmp.Or(opts.Backoff, defaultBackoff),
 			TurnIdle: opts.TurnIdle, MaxRunDuration: opts.MaxRunDuration, AskTimeout: opts.AskTimeout,
+			ServerHas: opts.ServerHas,
 		},
 		log:     opts.Log,
 		sync:    &syncStore{dir: opts.Dir},

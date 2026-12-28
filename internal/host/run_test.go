@@ -519,6 +519,7 @@ func TestRunner_recovered(t *testing.T) {
 		{"a reopened session gets the short continue prompt", "restart", nil, true, promptContinue},
 		{"a reopened session after a usage wait is told the usage is back", recoveredUsage, nil, true,
 			promptAfterWait},
+		{"a reopened session goes on in the folder the person gave", recoveredFolder, nil, true, promptGiven},
 		{"a session that did not reopen gets the task again", "restart", []string{"--no-resume", "--no-load"}, false,
 			"A task from"},
 	}

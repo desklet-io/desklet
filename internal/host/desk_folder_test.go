@@ -16,6 +16,7 @@ import (
 	"github.com/desklet-io/desklet/internal/fakedesklet"
 	"github.com/desklet-io/desklet/internal/folders"
 	"github.com/desklet-io/desklet/internal/folders/gittest"
+	"github.com/desklet-io/desklet/internal/hostapi"
 	"github.com/desklet-io/desklet/internal/hoststate"
 	"github.com/desklet-io/desklet/internal/runtimes"
 	"github.com/desklet-io/desklet/internal/sandbox"
@@ -237,4 +238,84 @@ func TestSupervisor_removeDeskFolder(t *testing.T) {
 		require.NoError(t, s.Reconcile(context.Background()))
 		assert.NoDirExists(t, folder)
 	})
+}
+
+func TestSupervisor_folderQuestion(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		asks    bool
+		flags   []string
+		resumed bool
+	}{
+		{name: "the session goes on in the folder", asks: true, resumed: true},
+		{name: "a session that does not reopen gets the task and reads the messages", asks: true,
+			flags: []string{"--no-resume", "--no-load"}},
+		{name: "a server without folder questions gets a plain question", resumed: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			h := newHarness(t)
+			record := h.record(t)
+			s := newSupervisor(t, h, func(o *SupervisorOpts) {
+				o.ServerHas = func(f string) bool { return tt.asks && f == hostapi.ServerFeatureFolderQuestion }
+			})
+			s.SetRuntimes([]runtimes.Detected{h.runtime(t, tt.flags...)})
+
+			first := h.supervisedRun(t, s, deskRun("tsk_code", "#fake say asked"))
+			prompt := lastRecord(t, record)
+			assert.Contains(t, prompt, promptDeskOnly)
+			assert.Equal(t, tt.asks, strings.Contains(prompt, "needs_folder"))
+
+			next := startRun("#fake say done")
+			next.Task.ID, next.Agent.Folder = "tsk_code", h.fld
+			next.Resume, next.Recovered = &fakedesklet.StartResume{Session: h.srv.Run(first).SessionID}, recoveredFolder
+			h.supervisedRun(t, s, next)
+
+			prompt = lastRecord(t, record)
+			assert.NotContains(t, prompt, promptDeskOnly)
+			if !tt.resumed {
+				assert.Contains(t, prompt, "Instruction:\n  #fake say done")
+				assert.Contains(t, prompt, promptGivenNew)
+				assert.NotContains(t, prompt, movedPrompt(h.repo), "a new session never worked anywhere else")
+				return
+			}
+			assert.Contains(t, prompt, promptGiven+"\n\n"+movedPrompt(h.repo))
+			assert.NotContains(t, prompt, "Instruction:", "the session already has the task")
+		})
+	}
+}
+
+func TestSupervisor_movedSession(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t)
+	record := h.record(t)
+	s := newSupervisor(t, h, nil)
+	followUp := func(st fakedesklet.StartRun, session string) fakedesklet.StartRun {
+		st.Resume = &fakedesklet.StartResume{Session: session}
+		st.FollowUp = &fakedesklet.FollowUp{Text: "#fake say more", From: fakedesklet.From{Role: "owner"}}
+		return st
+	}
+	project := startRun("#fake say done")
+	project.Task.ID, project.Agent.Folder = "tsk_move", h.fld
+
+	run := h.supervisedRun(t, s, project)
+	session := h.srv.Run(run).SessionID
+	h.supervisedRun(t, s, followUp(project, session))
+	assert.NotContains(t, lastRecord(t, record), "Your working folder changed", "the same folder needs no word")
+
+	h.supervisedRun(t, s, followUp(deskRun("tsk_move", "#fake say done"), session))
+	folder := filepath.Join(desksOf(s), "tsk_move")
+	prompt := lastRecord(t, record)
+	assert.Contains(t, prompt, movedPrompt(folder), "a removed folder moves the session to the task's own one")
+	assert.Contains(t, prompt, promptDeskOnly)
+
+	ask := h.srv.AddAsk(run, question("Why?\n#fake pwd"))
+	h.dispatch(t, s)
+	waitState(t, h, ask, fakedesklet.RunFinished, 2)
+	assert.Contains(t, lastRecord(t, record), movedPrompt(h.repo), "a question about work in the old folder says so")
 }
