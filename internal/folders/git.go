@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	detectTimeout = 5 * time.Second
+	detectTimeout = 15 * time.Second
 	gitTimeout    = 5 * time.Minute
 )
 

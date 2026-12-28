@@ -16,7 +16,7 @@ const (
 	MinMajor = 2
 	MinMinor = 43
 
-	sshAddTimeout = 5 * time.Second
+	sshAddTimeout = 15 * time.Second
 )
 
 type AgentState string

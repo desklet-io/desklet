@@ -24,7 +24,7 @@ const (
 	NodeName        = "Node.js 22 or newer"
 	NodeInstallPage = "https://nodejs.org/en/download"
 
-	callTimeout = 5 * time.Second
+	callTimeout = 15 * time.Second
 	minNode     = "22.0.0"
 )
 

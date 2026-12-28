@@ -17,7 +17,7 @@ const (
 	claudeManagedDir = "/Library/Application Support/ClaudeCode"
 	managedPrefsDir  = "/Library/Managed Preferences"
 	claudePrefs      = "com.anthropic.claudecode"
-	plutilTimeout    = 5 * time.Second
+	plutilTimeout    = 15 * time.Second
 )
 
 type policyFile struct {
