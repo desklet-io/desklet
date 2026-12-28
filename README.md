@@ -186,12 +186,12 @@ To run agents on this computer, one line installs `desklet` and sets it up:
 | Platform | Command |
 |---|---|
 | macOS, Linux | `brew install --cask desklet-io/tap/desklet` |
-| Windows | `winget install Desklet.Desklet` (the CLI; to run agents, use WSL 2 or Docker) |
+| Windows | `scoop bucket add desklet https://github.com/desklet-io/scoop-bucket`, then `scoop install desklet` (the CLI; to run agents, use WSL 2 or Docker) |
 | Debian, Ubuntu | `.deb` from [Releases](https://github.com/desklet-io/desklet/releases) |
 | Fedora, RHEL | `.rpm` from [Releases](https://github.com/desklet-io/desklet/releases) |
 | Docker | [Run in Docker](#run-in-docker) |
 
-The install script, scoop, the zip and `go install`: [docs/install.md](docs/install.md).
+The install script, the zip and `go install`: [docs/install.md](docs/install.md).
 
 ### Check the install
 

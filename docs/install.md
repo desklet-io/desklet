@@ -9,7 +9,7 @@ Every way to install, update and remove `desklet`. The quickest ones are in the
 | Docker | arm64, amd64 | the image `ghcr.io/desklet-io/desklet` ([Run in Docker](../README.md#run-in-docker)) |
 | macOS | Apple silicon, Intel | Homebrew, the install script |
 | Linux and WSL 2 | arm64, amd64 | Homebrew, the install script, `.deb`, `.rpm` |
-| Windows | arm64, amd64 | winget, scoop, the zip |
+| Windows | arm64, amd64 | scoop, the zip |
 
 ## Homebrew
 
@@ -63,11 +63,10 @@ sudo dnf install ./desklet_X.Y.Z_linux_amd64.rpm     # Fedora, RHEL
 
 ## Windows
 
-With winget or scoop, or the zip from [Releases](https://github.com/desklet-io/desklet/releases) with `desklet.exe` on
+With scoop, or the zip from [Releases](https://github.com/desklet-io/desklet/releases) with `desklet.exe` on
 your `PATH`:
 
 ```powershell
-winget install Desklet.Desklet
 scoop bucket add desklet https://github.com/desklet-io/scoop-bucket
 scoop install desklet
 ```
@@ -104,7 +103,6 @@ desklet completion powershell >> $PROFILE                                # Power
 | Homebrew | `brew upgrade --cask desklet` |
 | `install.sh` | the `curl … \| sh` line without `setup` |
 | `.deb` or `.rpm` | `sudo apt install` or `sudo dnf install` with the new release |
-| winget | `winget upgrade Desklet.Desklet` |
 | scoop | `scoop update desklet` |
 | `go install` | the same `go install …@latest` line |
 
