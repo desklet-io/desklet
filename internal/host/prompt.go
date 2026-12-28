@@ -60,22 +60,10 @@ const (
 	promptOnMessage = "Remarks on your message:"
 	promptSelected  = "  selected: %q"
 	recoveredUsage  = "usage"
-	recoveredFolder = "folder"
 
 	promptResumed   = "Your previous attempt was interrupted; check what is already done and continue."
 	promptContinue  = "The computer stopped while you were working. Continue where you left off."
 	promptAfterWait = "You ran out of usage earlier and it is available again. Continue where you left off."
-	promptGiven     = "The person picked a project folder for you, and you now work in it. Continue the task there."
-	promptGivenNew  = "You asked for a project folder in an earlier session. The person picked one, and you now work in it. " +
-		"Read your question and the last messages with get_task, then continue the task."
-	promptMoved    = "Your working folder changed: you now work in %s. Files and paths from before may not be there."
-	promptDeskOnly = "You have no project folder for this task: your working folder starts empty and belongs to this task " +
-		"alone. Work with the desks and knowledge bases through Desklet's tools. Never look for the person's project " +
-		"anywhere else on the computer."
-	promptAskFolder = `When the task needs the person's project files, ask with post_message kind "question" and ` +
-		"needs_folder: true, say what you need the folder for, then end your turn."
-	promptAskFolderWords = "When the task needs the person's project files, ask with post_message kind \"question\": say " +
-		"what you need them for and that the person can pick a folder for you in Desklet, then end your turn."
 	promptReply     = "%s replied:"
 	promptFollowUp  = "%s wrote:"
 	promptReplyAtts = "Attachments: %s"
@@ -147,9 +135,6 @@ func firstPrompt(s hostapi.Start, resumed bool) string {
 	if s.Recovered == recoveredUsage && resumed {
 		return promptAfterWait
 	}
-	if s.Recovered == recoveredFolder && resumed {
-		return promptGiven
-	}
 	if s.Recovered != "" && resumed {
 		return promptContinue
 	}
@@ -189,24 +174,10 @@ func firstPrompt(s hostapi.Start, resumed bool) string {
 	case s.Returned != nil:
 		parts = append(parts, returnedPrompt(*s.Returned))
 	}
-	switch {
-	case s.Recovered == recoveredFolder:
-		parts = append(parts, promptGivenNew)
-	case s.Resume != nil && s.FollowUp == nil:
+	if s.Resume != nil && s.FollowUp == nil {
 		parts = append(parts, promptResumed)
 	}
 	return strings.Join(parts, "\n\n")
-}
-
-func deskOnlyPrompt(folderQuestion bool) string {
-	if folderQuestion {
-		return promptDeskOnly + "\n" + promptAskFolder
-	}
-	return promptDeskOnly + "\n" + promptAskFolderWords
-}
-
-func movedPrompt(folder string) string {
-	return fmt.Sprintf(promptMoved, display.OneLine(folder))
 }
 
 type hiddenTools struct {

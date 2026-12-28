@@ -12,6 +12,8 @@ import (
 	"github.com/desklet-io/desklet/internal/hoststate"
 )
 
+const ownFolderName = "Desklet"
+
 // the computer offers its own folder once, so a folder the person removed never comes back by itself
 func (c Common) addOwnFolder(dir *hoststate.Dir) (*hoststate.Folder, error) {
 	cfg, err := dir.LoadConfig()
@@ -50,7 +52,7 @@ func (c Common) addOwnFolder(dir *hoststate.Dir) (*hoststate.Folder, error) {
 }
 
 func ownFolder(ctx context.Context, rules folders.Rules, cfg hoststate.Config) (hoststate.Folder, error) {
-	path := folders.OwnFolder(rules.Home)
+	path := filepath.Join(rules.Home, ownFolderName)
 	made, err := emptyFolder(path)
 	if err != nil {
 		return hoststate.Folder{}, err

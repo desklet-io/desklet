@@ -27,11 +27,6 @@ var (
 	ErrPathTooLong    = fmt.Errorf("the path is longer than %d bytes", MaxPathSize)
 )
 
-// OwnFolder is where agents that work only with the desks run
-func OwnFolder(home string) string {
-	return filepath.Join(home, "Desklet")
-}
-
 type RefusedError struct {
 	Path    string
 	Reason  string

@@ -31,9 +31,6 @@ func SafePath(path string, unsafe []string) (kept string, dropped []string) {
 
 func AgentWritable(dir *hoststate.Dir) ([]string, error) {
 	roots := []string{dir.Root()}
-	if home, err := os.UserHomeDir(); err == nil {
-		roots = append(roots, folders.OwnFolder(home))
-	}
 
 	cfg, err := dir.LoadConfig()
 	if err != nil {

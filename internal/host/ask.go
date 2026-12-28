@@ -61,9 +61,6 @@ func (r *runner) askRun(ctx context.Context) error {
 	if r.start.Resume.Session == "" {
 		return failf(textNoReopen)
 	}
-	if err := r.prepareDeskFolder(ctx); err != nil {
-		return err
-	}
 
 	cwd := cmp.Or(r.rec.Worktree, r.folder.Path)
 	r.rec.Cwd = cwd
@@ -103,7 +100,6 @@ func (r *runner) askRun(ctx context.Context) error {
 	r.rec.SessionID = r.sessionID
 	r.save()
 	r.recordHomeSession()
-	r.noteMoved(cwd)
 
 	before, statErr := changes.Stat(ctx, changes.Opts{Dir: cwd, Ignore: r.rt.Spec.Ignore})
 	if statErr != nil {
@@ -189,11 +185,7 @@ func (r *runner) askTurn(ctx context.Context) (string, error) {
 	})
 	defer limit.Stop()
 
-	text := askPrompt(*r.ask)
-	if r.moved {
-		text += "\n\n" + movedPrompt(r.rec.Cwd)
-	}
-	reason, err := r.prompt(r.agentCtx, text, false)
+	reason, err := r.prompt(r.agentCtx, askPrompt(*r.ask), false)
 	r.checkGit(ctx)
 	if err != nil {
 		return "", r.agentFailure(r.agentCtx, err)

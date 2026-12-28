@@ -187,14 +187,13 @@ type StartQueue struct {
 }
 
 type StartAgent struct {
-	ID       string         `json:"id"`
-	Name     string         `json:"name"`
-	Folder   string         `json:"folder"`
-	Runtime  string         `json:"runtime"`
-	Options  map[string]any `json:"options"`
-	Mode     string         `json:"mode"`
-	WorkLog  string         `json:"workLog"`
-	DeskOnly bool           `json:"desk_only,omitempty"`
+	ID      string         `json:"id"`
+	Name    string         `json:"name"`
+	Folder  string         `json:"folder"`
+	Runtime string         `json:"runtime"`
+	Options map[string]any `json:"options"`
+	Mode    string         `json:"mode"`
+	WorkLog string         `json:"workLog"`
 }
 
 type StartResume struct {

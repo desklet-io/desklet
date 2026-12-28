@@ -122,7 +122,7 @@ rm -rf ~/.config/desklet ~/.desklet/host
 
 In Docker: `docker compose down -v`. On Windows the folders are `%USERPROFILE%\.config\desklet` and
 `%LocalAppData%\Desklet\host`. `desklet logout` doesn't touch the host's connection, so also remove the computer in
-**Settings → Computers**. The `~/Desklet` folder and each project's `.desklet/` folder, with the agents' separate
+**Settings → Computers**. The empty `~/Desklet` folder and each project's `.desklet/` folder, with the agents' separate
 copies, stay until you delete them. Every file `desklet` keeps is listed in [PRIVACY.md](../PRIVACY.md).
 
 ## Troubleshooting

@@ -104,7 +104,7 @@ From Claude Code's own `settings.json` (in `$CLAUDE_CONFIG_DIR`, else `~/.claude
 - Your environment variables and the keys stored on this computer: the host does not send them. If an agent puts one
   in its work, redaction cuts the common key formats as above, but it can miss some, and the agent's own messages are
   not redacted.
-- Folders you did not add (other than the host's own `~/Desklet`), and programs outside the built-in list. An
+- Folders you did not add (other than the host's own empty `~/Desklet`), and programs outside the built-in list. An
   agent's work log can still show what it read elsewhere, such as a folder on the read list.
 - Your user name (paths under your home folder are sent as `~/…`; a folder outside it is sent with its full path). The
   computer's name is sent and may include your name; `--name` sets another.
@@ -115,7 +115,7 @@ From Claude Code's own `settings.json` (in `$CLAUDE_CONFIG_DIR`, else `~/.claude
 | What | macOS and Linux | Windows |
 |---|---|---|
 | The CLI's credentials (`credentials.json` and its lock) | `~/.config/desklet` (`$XDG_CONFIG_HOME/desklet` when set) | `%USERPROFILE%\.config\desklet` |
-| The host directory: its connection, config, run records, the folder each agent session last worked in, deliveries in progress, the programs' keys and sign-ins, adapters, review data and logs | `~/.desklet/host` | `%LocalAppData%\Desklet\host` |
+| The host directory: its connection, config, run records, deliveries in progress, the programs' keys and sign-ins, adapters, review data and logs | `~/.desklet/host` | `%LocalAppData%\Desklet\host` |
 | The login service `desklet host install` adds | macOS: `~/Library/LaunchAgents/io.desklet.host.plist`; Linux: `~/.config/systemd/user/desklet-host.service` | the scheduled task `Desklet Host` |
 | Separate copies of a git folder | `.desklet/worktrees/<task>` inside the folder | the same |
 | The folder for agents that work only with your desks | `~/Desklet` | `%USERPROFILE%\Desklet` |

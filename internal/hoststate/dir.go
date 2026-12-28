@@ -49,8 +49,7 @@ type Dir struct {
 	homesMu   sync.Mutex
 	homeLocks sync.Map
 
-	protectedWorkMu  sync.Mutex
-	sessionFoldersMu sync.Mutex
+	protectedWorkMu sync.Mutex
 }
 
 func Open(root string) (*Dir, error) {

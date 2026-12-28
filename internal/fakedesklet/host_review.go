@@ -67,13 +67,12 @@ type AskAbout struct {
 }
 
 type AskAgent struct {
-	ID       string         `json:"id"`
-	Name     string         `json:"name"`
-	Folder   string         `json:"folder"`
-	Runtime  string         `json:"runtime"`
-	Options  map[string]any `json:"options"`
-	WorkLog  string         `json:"workLog"`
-	DeskOnly bool           `json:"desk_only,omitempty"`
+	ID      string         `json:"id"`
+	Name    string         `json:"name"`
+	Folder  string         `json:"folder"`
+	Runtime string         `json:"runtime"`
+	Options map[string]any `json:"options"`
+	WorkLog string         `json:"workLog"`
 }
 
 // AddAsk queues a question about a finished work run as a new ask run, resuming that run's session like the server.
@@ -103,7 +102,7 @@ func (s *Server) AddAsk(about string, q Remark) string {
 		Resume:   StartResume{Session: ab.SessionID},
 		Question: q,
 		Agent: AskAgent{ID: st.Agent.ID, Name: st.Agent.Name, Folder: st.Agent.Folder, Runtime: st.Agent.Runtime,
-			Options: st.Agent.Options, WorkLog: st.Agent.WorkLog, DeskOnly: st.Agent.DeskOnly},
+			Options: st.Agent.Options, WorkLog: st.Agent.WorkLog},
 	}
 
 	s.runs[a.Run] = &run{id: a.Run, hostID: ab.hostID, workLog: st.Agent.WorkLog,

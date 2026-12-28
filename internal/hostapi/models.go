@@ -31,7 +31,6 @@ const (
 	FeatureDeliver    = "deliver"
 
 	FeatureAgentAccess = "agent_access"
-	FeatureDeskOnly    = "desk_only"
 )
 
 const (
@@ -39,14 +38,11 @@ const (
 	ServerFeatureResults  = "results"
 	ServerFeatureWithdraw = "withdraw"
 	ServerFeaturePRs      = "pull_requests"
-
-	ServerFeatureFolderQuestion = "folder_question"
 )
 
 const Protocol = 1
 
-var ServerFeatures = []string{ServerFeatureHead, ServerFeatureResults, ServerFeatureWithdraw, ServerFeaturePRs,
-	ServerFeatureFolderQuestion}
+var ServerFeatures = []string{ServerFeatureHead, ServerFeatureResults, ServerFeatureWithdraw, ServerFeaturePRs}
 
 const (
 	AckApplied     = "applied"
@@ -257,14 +253,13 @@ type Queue struct {
 }
 
 type Agent struct {
-	ID       string         `json:"id"`
-	Name     string         `json:"name"`
-	Folder   string         `json:"folder"`
-	Runtime  string         `json:"runtime"`
-	Options  map[string]any `json:"options"`
-	Mode     string         `json:"mode"`
-	WorkLog  string         `json:"workLog"`
-	DeskOnly bool           `json:"desk_only"`
+	ID      string         `json:"id"`
+	Name    string         `json:"name"`
+	Folder  string         `json:"folder"`
+	Runtime string         `json:"runtime"`
+	Options map[string]any `json:"options"`
+	Mode    string         `json:"mode"`
+	WorkLog string         `json:"workLog"`
 }
 
 type Resume struct {

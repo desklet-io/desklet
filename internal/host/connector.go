@@ -400,7 +400,7 @@ func buildState(cfg hoststate.Config, rts []hostapi.Runtime, offers map[string]r
 		Name: cfg.Name, Platform: platformName(), OSVersion: osVer, AppVersion: version,
 		Protection: eval.mechanism(), Network: cfg.Protection.NetworkRule(),
 		Features: []string{hostapi.FeatureCopy, hostapi.FeatureRemove, hostapi.FeatureStopAsking, hostapi.FeatureAuthors,
-			hostapi.FeatureDeliver, hostapi.FeatureAgentAccess, hostapi.FeatureDeskOnly},
+			hostapi.FeatureDeliver, hostapi.FeatureAgentAccess},
 		MaxRuns: maxRuns, Runtimes: make([]hostapi.Runtime, 0, len(rts)),
 		Folders: make([]hostapi.Folder, 0, len(cfg.Folders)),
 	}

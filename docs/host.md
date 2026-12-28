@@ -77,12 +77,6 @@ running instead of `desklet host install`.
   shows as **Only your desks**. With no project, skip `desklet host folder add`. A `~/Desklet` that already holds
   files, or one inside a git repository, stays as it is and isn't added. Remove it like any folder, and the host
   doesn't add it again.
-- An agent that works only with your desks, or whose folder you removed, gets a folder of its own for each task,
-  `~/Desklet/<task id>`, and can change nothing else there. The host makes `~/Desklet` again when a task needs it, without
-  adding it back to the list, and removes a task's folder at the end only when it is empty. When `~/Desklet` is a link, a
-  file or inside a git repository, the task fails and asks you to pick a folder.
-- When such a task turns out to need your project, the agent asks you for its folder. Pick one in Desklet, and the agent
-  goes on with the same task there.
 - **Add → Agent…** in Desklet's header also opens **Add an agent**. Its **More settings** hold the agent's model and
   effort and who can give it tasks.
 - If the agent needs package downloads or a toolchain outside its folder, see [The network rule](#the-network-rule)
@@ -183,8 +177,8 @@ review what it changed before you put it in. Each agent has a **How it works** s
   and the sandbox is the boundary.
 - **Gemini CLI** always asks you before each step.
 - **Claude Code** can do either. A new agent starts on **On its own** only in the most restricted setup, a folder that
-  works in [separate copies](#separate-copies) or a task's own folder in `~/Desklet`, under the `model` network
-  rule. A folder that works in place, or the `registries` or `open` rule, starts on **Asks me first**. A task from a person you share a
+  works in [separate copies](#separate-copies) or the empty `~/Desklet`, under the `model` network rule. A folder that
+  works in place, or the `registries` or `open` rule, starts on **Asks me first**. A task from a person you share a
   desk with always asks you, and Claude Code still asks for its own safety checks. In the most restricted setup, a
   request on your own task offers **Let it work without asking**: it allows the request and switches the agent to
   **On its own** for the rest of that run and every later task.

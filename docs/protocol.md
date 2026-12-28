@@ -111,7 +111,7 @@ change:
 | `platform`, `os_version`, `app_version` | `macos`, `linux` or `windows`; the OS name and version; this `desklet`'s version |
 | `protection` | `seatbelt`, `bwrap` or `none` |
 | `network` | `model`, `registries` or `open` |
-| `features` | what this host can do; `copy` means it applies and discards separate copies, `remove` that it removes a folder on Desklet's command, `stop_asking` that it honors `stop_asking` in an answer, `authors` that it checks `from` on answers and returns, `deliver` that it runs `deliver` and `delete_branch` ("Deliveries"), `agent_access` that it runs an agent by its own `access` option, `desk_only` that it honors `agent.desk_only` |
+| `features` | what this host can do; `copy` means it applies and discards separate copies, `remove` that it removes a folder on Desklet's command, `stop_asking` that it honors `stop_asking` in an answer, `authors` that it checks `from` on answers and returns, `deliver` that it runs `deliver` and `delete_branch` ("Deliveries"), `agent_access` that it runs an agent by its own `access` option |
 | `max_runs` | how many runs at once, 1–20 |
 | `runtimes` | at most 20: `{id, name, version, signed_in, protection, models, default_efforts, default_model?, payments?, full_access?}`; `default_model` names the model the program's Default stands for on this computer, such as `Opus 5.5`; `payments` (a protected program with two ways to pay, today Codex) lists at most 2 `{kind, ready, models, default_efforts, default_model?}` with `kind` `chatgpt` (the person's ChatGPT plan sign-in) or `key` (a stored key), each once, in the order the host picks by default; a way's models are listed only when it is ready, `signed_in` means any way is ready, and the top-level models are the first ready way's; `full_access` (a protected program only) is `{allowed, signed_in, models, default_efforts, default_model?}` for agents with `access: computer`: `allowed` is the yes given on this computer with `desklet host allow-full-access`, `signed_in` the program's own sign-in, and its models are listed only with both |
 | `folders` | at most 50: `{path, label, git, worktrees, own?, deliver, branches?}`; a path under the home directory is sent as `~/…`, and one holding a control or bidi character is refused; `own` marks the computer's own empty folder for agents that work only with the desks; `deliver` is the folder's delivery limit, `none`, `merge`, `push` or `pr`, each allowing the ones before it (the server lists `delivery_limit` in `features`); `branches` (`{names, head, default?}`, a folder with separate copies only) lists at most 200 local branches, most recent first, never a `desklet/` one, and `head` is the checked-out branch or empty |
@@ -211,9 +211,6 @@ computer it replaced picks up again after a restart, which sends a newer session
 The server sends text, never commands. No field is a path, a command line, an environment variable or a script:
 
 - a folder is named by its `fld_…` id, and the host refuses an id it does not have;
-- `agent.desk_only: true` on a `start` or an `ask` runs the agent in `~/Desklet/<task id>`, without looking `agent.folder`
-  up. The host makes that folder, refuses the run when `~/Desklet` or the task's folder is a link, is not a folder or is
-  inside a git repository, and removes the task's folder at the end only when it is empty;
 - `agent.runtime` names a runtime the host knows, and only the option keys that runtime's entry knows are applied;
 - `agent.mode` must be one of the runtime's modes;
 - `agent.options.access` is absent or `computer`, and any other value is refused; `computer` starts the run without the
@@ -270,13 +267,6 @@ POST /runs/{run}/state {state: finished, answer?}  or {state: failed, error}
   short last message names it, in each program's own words. The vendor's text stays out of `host.log`. The task waits
   in the queue until a minute after the reset (an hour when it is unknown), up to 3 times until a person writes, and
   the next `start` carries `recovered: usage` with `resume`. The server lists `usage_wait` in `features`.
-- **A folder for a desk-only run:** the prompt of a run with `agent.desk_only` tells the agent to ask with
-  `post_message`, `needs_folder: true`, when the task needs the person's project files; without `folder_question` in
-  the server's `features` the agent asks in plain words. When the person picks a folder, the server ends the waiting
-  run with a `cancel`, and the next `start` names that folder and carries `recovered: folder` with `resume`. A reopened
-  session is told to continue there; a new one gets the task again and is told to read the messages with `get_task`.
-- **A session in another folder:** the host keeps the folder each work session last ran in, and tells a session reopened
-  in another one that its working folder changed.
 - **The end:** changes, the patch and the report come before `finished`, in that order. Which of them are sent depends
   on the agent's work log setting ("What each work log setting sends"). A separate copy's changes wait for the owner's
   `apply` or `discard`; the host answers with `POST /runs/{run}/copy`

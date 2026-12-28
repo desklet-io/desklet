@@ -82,19 +82,6 @@ func TestSafePath(t *testing.T) {
 	})
 }
 
-func TestAgentWritable_ownFolder(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("USERPROFILE", home)
-	dir, err := hoststate.Open(t.TempDir())
-	require.NoError(t, err)
-
-	unsafe, err := AgentWritable(dir)
-	require.NoError(t, err)
-	kept, _ := SafePath(filepath.Join(home, "Desklet", "tsk_1", "bin"), unsafe)
-	assert.Empty(t, kept, "agents write in ~/Desklet even when it is not on the folder list")
-}
-
 func TestDetect_agentWritablePath(t *testing.T) {
 	t.Parallel()
 

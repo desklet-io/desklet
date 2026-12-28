@@ -53,7 +53,7 @@ func (s *Server) putState(w http.ResponseWriter, r *http.Request, h *host) {
 		Server  serverRef   `json:"server"`
 	}{hostRef{h.id, st.Name}, folders,
 		serverRef{Version: "fake", Protocol: 1, Features: []string{"head", "results", "withdraw", "session",
-			"delivery_limit", "pull_requests", "folder_question"}}})
+			"delivery_limit", "pull_requests"}}})
 }
 
 func validateState(st HostState) string {

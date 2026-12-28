@@ -396,7 +396,7 @@ func (h *Host) session(ctx context.Context, cred credentials.Credentials, gen st
 		API: api, Gateway: gw, Dir: h.opts.Dir, Exe: exe, Env: h.opts.Env,
 		Worktrees: h.worktrees, copies: h.copies, Forge: h.opts.Forge, Log: h.log,
 		Version: h.opts.Version, MaxRuns: h.opts.MaxRuns, KeepAwake: h.opts.KeepAwake, Rereport: c.report,
-		Stale: c.markStale, CheckBranches: c.wakeBranches, ServerHas: c.serverHas, Backoff: h.opts.Backoff, Changed: h.writeRuns,
+		Stale: c.markStale, CheckBranches: c.wakeBranches, Backoff: h.opts.Backoff, Changed: h.writeRuns,
 		Process: h.process, Released: h.released,
 	})
 	c.sup = sup
