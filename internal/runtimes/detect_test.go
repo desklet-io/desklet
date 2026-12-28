@@ -327,3 +327,14 @@ func TestDetected_ReadPaths(t *testing.T) {
 		})
 	}
 }
+
+func TestProgramDirs(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("WSL paths")
+	}
+	t.Parallel()
+
+	got := programDirs("/home/me/.local/bin:/mnt/c/Users/me/AppData/Roaming/npm::bin:/mnt/c/Windows:/usr/bin")
+
+	assert.Equal(t, []string{"/home/me/.local/bin", "/usr/bin"}, got, "a program installed only in Windows is not one of WSL")
+}

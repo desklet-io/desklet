@@ -330,15 +330,18 @@ func lookPath(name string, env []string) (string, bool) {
 		return executable(name, env)
 	}
 
-	for _, dir := range filepath.SplitList(EnvValue(env, "PATH")) {
-		if dir == "" || !filepath.IsAbs(dir) || folders.OnWindowsDrive(dir) {
-			continue
-		}
+	for _, dir := range programDirs(EnvValue(env, "PATH")) {
 		if path, ok := executable(filepath.Join(dir, name), env); ok {
 			return path, true
 		}
 	}
 	return "", false
+}
+
+func programDirs(pathEnv string) []string {
+	return slices.DeleteFunc(filepath.SplitList(pathEnv), func(dir string) bool {
+		return !filepath.IsAbs(dir) || folders.OnWindowsDrive(dir)
+	})
 }
 
 func executable(path string, env []string) (string, bool) {
