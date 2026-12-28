@@ -31,6 +31,7 @@ const (
 	FeatureDeliver    = "deliver"
 
 	FeatureAgentAccess = "agent_access"
+	FeatureDeskOnly    = "desk_only"
 )
 
 const (
@@ -253,13 +254,14 @@ type Queue struct {
 }
 
 type Agent struct {
-	ID      string         `json:"id"`
-	Name    string         `json:"name"`
-	Folder  string         `json:"folder"`
-	Runtime string         `json:"runtime"`
-	Options map[string]any `json:"options"`
-	Mode    string         `json:"mode"`
-	WorkLog string         `json:"workLog"`
+	ID       string         `json:"id"`
+	Name     string         `json:"name"`
+	Folder   string         `json:"folder"`
+	Runtime  string         `json:"runtime"`
+	Options  map[string]any `json:"options"`
+	Mode     string         `json:"mode"`
+	WorkLog  string         `json:"workLog"`
+	DeskOnly bool           `json:"desk_only"`
 }
 
 type Resume struct {

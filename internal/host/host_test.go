@@ -182,7 +182,7 @@ func TestHost_Run(t *testing.T) {
 	assert.Equal(t, "Mac", st.Name)
 	assert.Equal(t, "none", st.Protection)
 	assert.Equal(t, []string{hostapi.FeatureCopy, hostapi.FeatureRemove, hostapi.FeatureStopAsking, hostapi.FeatureAuthors,
-		hostapi.FeatureDeliver, hostapi.FeatureAgentAccess}, st.Features,
+		hostapi.FeatureDeliver, hostapi.FeatureAgentAccess, hostapi.FeatureDeskOnly}, st.Features,
 		"the server asks the copy question, sends a removal and offers stop asking only to a host that handles them")
 	require.NotNil(t, st.Git)
 	assert.Regexp(t, `^\d+\.\d+`, st.Git.Version, "the browser explains a git too old to deliver")

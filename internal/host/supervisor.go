@@ -65,6 +65,7 @@ type SupervisorOpts struct {
 	Dir            *hoststate.Dir
 	Exe            string
 	Env            []string
+	Home           string
 	Wrap           func(*exec.Cmd, sandbox.Policy) error
 	Leader         bool
 	Worktrees      *folders.Worktrees
@@ -127,6 +128,9 @@ func NewSupervisor(opts SupervisorOpts) *Supervisor {
 	}
 	opts.HomeMax = cmp.Or(opts.HomeMax, defaultHomeMax)
 	opts.StopBudget = cmp.Or(opts.StopBudget, stopAllBudget)
+	if opts.Home == "" {
+		opts.Home, _ = os.UserHomeDir()
+	}
 	if opts.KeepAwake && opts.Awake == nil {
 		if awakeSupported {
 			opts.Awake = startAwake
@@ -228,8 +232,8 @@ func (s *Supervisor) Start(ctx context.Context, seq int64, st hostapi.Start) {
 	}
 
 	rec := hoststate.Run{Run: st.Run, HostID: s.hostID, StartSeq: seq, Task: st.Task.ID, Agent: st.Agent.ID,
-		Folder: st.Agent.Folder, Cwd: c.folder.Path, Runtime: c.rt.Spec.ID, WorkLog: st.Agent.WorkLog,
-		StartedAt: time.Now().UTC(), Process: s.opts.Process}
+		Folder: st.Agent.Folder, Cwd: c.folder.Path, DeskOnly: st.Agent.DeskOnly, Runtime: c.rt.Spec.ID,
+		WorkLog: st.Agent.WorkLog, StartedAt: time.Now().UTC(), Process: s.opts.Process}
 	if refusal := s.admit(rec, c.refusal, s.busy()+len(s.pending)); refusal != "" {
 		s.refuse(rec, refusal)
 		return
@@ -370,7 +374,7 @@ func (s *Supervisor) ask(ctx context.Context, seq int64, a hostapi.Ask, c askChe
 	}
 
 	rec := hoststate.Run{Run: a.Run, HostID: s.hostID, StartSeq: seq, Task: a.Task.ID, Agent: a.Agent.ID,
-		Folder: a.Agent.Folder, Cwd: folder.Path, Runtime: c.rt.Spec.ID, WorkLog: a.Agent.WorkLog,
+		Folder: a.Agent.Folder, Cwd: folder.Path, DeskOnly: a.Agent.DeskOnly, Runtime: c.rt.Spec.ID, WorkLog: a.Agent.WorkLog,
 		Worktree: cp.Path, Branch: cp.Branch, StartedAt: time.Now().UTC(), Process: s.opts.Process}
 	if refusal = s.admit(rec, refusal, s.busy()); refusal != "" {
 		s.refuse(rec, refusal)
@@ -517,6 +521,9 @@ func (s *Supervisor) launch(r *runner) {
 		s.mu.Lock()
 		delete(s.active, run)
 		s.removePlaceholders(r)
+		if r.stopped.Load() && !r.uncontained {
+			s.removeDeskFolder(r.rec)
+		}
 		s.endRun(run)
 		s.awake()
 		closed := s.closed
@@ -652,15 +659,9 @@ func (s *Supervisor) check(ctx context.Context, st hostapi.Start) admission {
 		s.log.Info("ignored the payment of an unprotected run", "run", st.Run, "payment", opts.Payment)
 	}
 
-	folder, ok := s.folder(st.Agent.Folder, cfg)
-	if !ok && s.opts.Rereport != nil {
-		if err := s.opts.Rereport(ctx); err != nil {
-			s.log.Warn("could not report the state again", "err", err)
-		}
-		folder, ok = s.folder(st.Agent.Folder, cfg)
-	}
-	if !ok {
-		return admission{rt: rt, refusal: fmt.Sprintf(textNoFolder, name)}
+	folder, refusal := s.startFolder(ctx, st, cfg, name)
+	if refusal != "" {
+		return admission{rt: rt, refusal: refusal}
 	}
 
 	switch {
@@ -723,6 +724,25 @@ func (s *Supervisor) offersModel(rt runtimes.Detected, model string) func(runtim
 		}
 		return slices.ContainsFunc(o.Models, func(m runtimes.Model) bool { return m.Value == model })
 	}
+}
+
+func (s *Supervisor) startFolder(ctx context.Context, st hostapi.Start, cfg hoststate.Config, name string) (
+	f hoststate.Folder, refusal string) {
+	if st.Agent.DeskOnly {
+		return s.deskFolder(st.Task.ID)
+	}
+
+	f, ok := s.folder(st.Agent.Folder, cfg)
+	if !ok && s.opts.Rereport != nil {
+		if err := s.opts.Rereport(ctx); err != nil {
+			s.log.Warn("could not report the state again", "err", err)
+		}
+		f, ok = s.folder(st.Agent.Folder, cfg)
+	}
+	if !ok {
+		return hoststate.Folder{}, fmt.Sprintf(textNoFolder, name)
+	}
+	return f, ""
 }
 
 func (s *Supervisor) folder(id string, cfg hoststate.Config) (hoststate.Folder, bool) {
@@ -1034,6 +1054,7 @@ func (s *Supervisor) adoptRun(run string) {
 func (s *Supervisor) dropRecord(rec hoststate.Run, log *slog.Logger) {
 	s.mu.Lock()
 	s.endRun(rec.Run)
+	s.removeDeskFolder(rec)
 	s.mu.Unlock()
 	if err := s.opts.Dir.DeleteRun(rec.Run); err != nil {
 		log.Warn("could not remove the run record", "err", err)

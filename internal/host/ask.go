@@ -61,6 +61,9 @@ func (r *runner) askRun(ctx context.Context) error {
 	if r.start.Resume.Session == "" {
 		return failf(textNoReopen)
 	}
+	if err := r.prepareDeskFolder(ctx); err != nil {
+		return err
+	}
 
 	cwd := cmp.Or(r.rec.Worktree, r.folder.Path)
 	r.rec.Cwd = cwd

@@ -22,6 +22,7 @@ type Run struct {
 	Agent     string               `json:"agent"`
 	Folder    string               `json:"folder"`
 	Cwd       string               `json:"cwd"`
+	DeskOnly  bool                 `json:"deskOnly,omitempty"`
 	Worktree  string               `json:"worktree,omitempty"`
 	Branch    string               `json:"branch,omitempty"`
 	Runtime   string               `json:"runtime"`

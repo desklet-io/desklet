@@ -47,6 +47,7 @@ func newSupervisor(t *testing.T, h *harness, change func(*SupervisorOpts)) *Supe
 	opts := SupervisorOpts{
 		API: h.api, Gateway: h.gw, Dir: h.dir, Worktrees: h.opts.Worktrees, copies: h.copies, Log: h.opts.Log, Version: "1.0.0",
 		StartTimeout: agentStartWait, Backoff: time.Millisecond, Forge: fakeForge{state: forge.StateReady},
+		Home: t.TempDir(),
 	}
 	if change != nil {
 		change(&opts)

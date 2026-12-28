@@ -104,7 +104,7 @@ From Claude Code's own `settings.json` (in `$CLAUDE_CONFIG_DIR`, else `~/.claude
 - Your environment variables and the keys stored on this computer: the host does not send them. If an agent puts one
   in its work, redaction cuts the common key formats as above, but it can miss some, and the agent's own messages are
   not redacted.
-- Folders you did not add (other than the host's own empty `~/Desklet`), and programs outside the built-in list. An
+- Folders you did not add (other than the host's own `~/Desklet`), and programs outside the built-in list. An
   agent's work log can still show what it read elsewhere, such as a folder on the read list.
 - Your user name (paths under your home folder are sent as `~/…`; a folder outside it is sent with its full path). The
   computer's name is sent and may include your name; `--name` sets another.

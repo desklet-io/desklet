@@ -526,6 +526,10 @@ func (r *runner) begin(ctx context.Context) error {
 		return errStopped
 	}
 
+	if err := r.prepareDeskFolder(ctx); err != nil {
+		return err
+	}
+
 	// older git ignores GIT_ATTR_SOURCE and would read the .gitattributes the agent writes
 	if r.folder.Git {
 		if v, err := r.opts.Git.Version(ctx); err != nil || !gitops.Supported(v) {
